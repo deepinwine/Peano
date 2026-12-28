@@ -10,6 +10,7 @@ struct StepGrade: Codable, Equatable, Identifiable {
     var uncertain = false
     var id:String { "\(bar)-\(offset)" }
     var missing:Set<Int> { uncertain ? [] : expected.subtracting(offsets.keys) }
+    var substitutions:Int {uncertain ? 0:min(missing.count,extras.count)}
     var onTime:Int { offsets.values.filter { abs($0)<=tolerance }.count }
     var early:Int { offsets.values.filter { $0 < -tolerance }.count }
     var late:Int { offsets.values.filter { $0>tolerance }.count }
@@ -21,8 +22,8 @@ struct StepGrade: Codable, Equatable, Identifiable {
     }
 }
 struct Summary {
-    var matched=0,missed=0,extra=0,unrated=0,early=0,late=0,onTime=0
-    var pitch:Int? { percent(matched,matched+missed+extra) }
+    var matched=0,missed=0,extra=0,wrong=0,unrated=0,early=0,late=0,onTime=0
+    var pitch:Int? { percent(matched,matched+missed+extra+wrong) }
     var rhythm:Int? { percent(onTime,matched) }
     private func percent(_ n:Int,_ total:Int)->Int? {
         total==0 ? nil : Int((100*Double(n)/Double(total)).rounded())
@@ -30,7 +31,10 @@ struct Summary {
     init<S:Sequence>(_ rows:S) where S.Element==StepGrade {
         for row in rows {
             if row.uncertain { unrated += row.expected.count; continue }
-            matched += row.offsets.count; missed += row.missing.count; extra += row.extras.count
+            matched += row.offsets.count
+            wrong += row.substitutions
+            missed += row.missing.count-row.substitutions
+            extra += row.extras.count-row.substitutions
             early += row.early; late += row.late; onTime += row.onTime
         }
     }

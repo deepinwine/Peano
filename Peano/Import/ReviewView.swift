@@ -151,7 +151,7 @@ struct ReviewEditor:View {
                             }.id(i).accessibilityIdentifier("reviewBar\(i+1)")
                         }
                     }
-                }.frame(height:41).onChange(of:edit.cursor,initial:true){_,i in withAnimation{proxy.scrollTo(i,anchor:.center)}}
+                }.frame(height:41).onChange(of:edit.cursor,initial:true){_,i in proxy.scrollTo(i,anchor:.center)}
             }
             Menu {
                 ForEach(Meter.common,id:\.self){m in Button(m.text){edit.updateMeter(m)}}

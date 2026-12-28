@@ -166,6 +166,7 @@ struct Transport {
         var time: Double
         var keys: Set<Int>
         var pulse: Double
+        var sustains:[Int:Double]
         var identifier: String { "\(bar)-\(offset)" }
     }
     let preferences: Preferences
@@ -209,8 +210,9 @@ struct Transport {
             let groups = Dictionary(grouping: grouped[i] ?? [], by: \.offset)
             for tick in groups.keys.sorted() {
                 if i==p.first && tick<startingTick && !audition && p.mode == .wait {continue}
-                let keys = Set((groups[tick] ?? []).map(\.key))
-                all.append(.init(bar:i,offset:tick,time:t+Double(tick)*tickDur,keys:keys,pulse:rate))
+                let events=groups[tick] ?? []
+                let lengths=Dictionary(events.map {($0.key,Double($0.length)*tickDur)},uniquingKeysWith:max)
+                all.append(.init(bar:i,offset:tick,time:t+Double(tick)*tickDur,keys:Set(lengths.keys),pulse:rate,sustains:lengths))
             }
             t += Double(b.span)*tickDur
         }

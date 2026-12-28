@@ -77,13 +77,8 @@ extension Studio {
             let new=try shelf.create(score,origin:file.origin,ext:file.ext,original:file.data)
             adopt(new)
         }
-        importFile=nil;pendingAssociation=false;panel=nil
-        if work.score.needsReview || (file.origin == .xml && !score.warnings.isEmpty) {
-            Task { @MainActor in
-                try? await Task.sleep(for:.milliseconds(360))
-                if panel==nil {show(.review)}
-            }
-        }
+        reviewAfterDismiss=work.score.needsReview || (file.origin == .xml && !score.warnings.isEmpty)
+        panel=nil
     }
 }
 

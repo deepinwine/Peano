@@ -32,7 +32,14 @@ final class PracticeTests:XCTestCase {
         XCTAssertEqual(r.down(63,at:2.05),.wrong(63))
         XCTAssertEqual(r.down(67,at:4.1),.good(67))
         let s=Summary(r.grades)
-        XCTAssertEqual([s.matched,s.extra,s.missed,s.early,s.late,s.onTime],[3,1,2,1,1,1])
+        XCTAssertEqual([s.matched,s.wrong,s.extra,s.missed,s.early,s.late,s.onTime],[3,1,0,1,1,1,1])
+    }
+    func testOneWrongNoteOnlyCountsOnce() {
+        var r=exercise((60...67).map{[$0]})
+        for j in 0..<8 {let k=j==3 ? 75:60+j;_ = r.down(k,at:Double(j));r.release(k)}
+        let s=Summary(r.grades)
+        XCTAssertEqual(s.wrong,1);XCTAssertEqual(s.extra+s.missed,0)
+        XCTAssertEqual(s.pitch,88)
     }
     func testFreshChord() {
         var r=exercise([[48,60,64],[60]],mode:.wait,source:.midi)

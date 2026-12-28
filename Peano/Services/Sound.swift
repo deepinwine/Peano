@@ -33,6 +33,28 @@ final class MicWorker {
     }
 }
 
+// Serialise activation and deactivation outside the main actor. A slow
+// route change must never delay the first visual response to a MIDI event.
+private final class RouteQueue:@unchecked Sendable {
+    private let queue=DispatchQueue(label:"studio.peano.route",qos:.userInitiated)
+    func activate(_ record:Bool) async throws {
+        try await withCheckedThrowingContinuation { (c:CheckedContinuation<Void,Error>) in
+            queue.async {
+                do {
+                    let session=AVAudioSession.sharedInstance()
+                    if record {try session.setCategory(.playAndRecord,mode:.measurement,options:[.defaultToSpeaker])}
+                    else {try session.setCategory(.playback,mode:.default)}
+                    try? session.setPreferredIOBufferDuration(0.0058)
+                    try session.setActive(true)
+                    c.resume()
+                } catch {c.resume(throwing:error)}
+            }
+        }
+    }
+    func deactivate(){
+        queue.async {try? AVAudioSession.sharedInstance().setActive(false,options:.notifyOthersOnDeactivation)}
+    }
+}
 @MainActor @Observable final class Sound {
     private(set) var listening=false
     private(set) var ready=false
@@ -54,6 +76,9 @@ final class MicWorker {
     @ObservationIgnored private var observations=[NSObjectProtocol]()
     private let format=AVAudioFormat(standardFormatWithSampleRate:44100,channels:1)!
     private let session=AVAudioSession.sharedInstance()
+    private let routeQueue=RouteQueue()
+    @ObservationIgnored private var pending:Task<Void,Error>?
+    @ObservationIgnored private var openingMic=false
 
     func observeRoutes() {
         guard observations.isEmpty else {return}
@@ -83,17 +108,30 @@ final class MicWorker {
             AVAudioApplication.requestRecordPermission {allowed in continuation.resume(returning:allowed)}
         }
     }
-    func start(record:Bool=false,reference:Double=440,gate:Double=0.005) throws {
-        if ready && listening==record && engine.isRunning {
-            if record {mic?.tune(reference,gate:gate)}
-            return
-        }
+    func start(record:Bool=false,reference:Double=440,gate:Double=0.005) async throws {
+        if ready && listening==record && engine.isRunning {return}
+        if let pending,openingMic==record {return try await pending.value}
         shutdown()
+        let token=generation
+        openingMic=record
+        let startTask=Task { @MainActor [weak self] in
+            guard let self else {throw CancellationError()}
+            try Task.checkCancellation()
+            try await self.routeQueue.activate(record)
+            try Task.checkCancellation()
+            guard self.generation==token else {throw CancellationError()}
+            try self.startEngine(record:record,reference:reference,gate:gate)
+        }
+        pending=startTask
+        defer {if generation==token {pending=nil}}
+        do {try await startTask.value}
+        catch {
+            if generation==token {shutdown()}
+            throw error
+        }
+    }
+    func startEngine(record:Bool,reference:Double,gate:Double) throws {
         do {
-            if record {try session.setCategory(.playAndRecord,mode:.measurement,options:[.defaultToSpeaker])}
-            else {try session.setCategory(.playback,mode:.default)}
-            try? session.setPreferredIOBufferDuration(0.0058)
-            try session.setActive(true)
             let ports=session.currentRoute.outputs
             output=ports.first?.portName ?? "系统音频"
             headphone=ports.contains { [.headphones,.usbAudio,.bluetoothA2DP,.bluetoothLE,.bluetoothHFP].contains($0.portType) }
@@ -135,11 +173,13 @@ final class MicWorker {
     }
     func shutdown() {
         generation+=1
+        let shouldDeactivate=ready || pending != nil
+        pending?.cancel();pending=nil
         if listening { engine.inputNode.removeTap(onBus:0) }
         listening=false;mic=nil
         engine.stop();clockPlayer.stop();voices.forEach{$0.stop()}
         voices=[];free=[];voiceKeys=[:]
-        if ready {try? session.setActive(false,options:.notifyOthersOnDeactivation)}
+        if shouldDeactivate {routeQueue.deactivate()}
         ready=false
     }
     func tune(reference:Double,gate:Double) {mic?.tune(reference,gate:gate)}
@@ -151,7 +191,9 @@ final class MicWorker {
     }
     func tick(_ time:Double,strong:Bool) {
         guard ready,engine.isRunning else {return}
-        let b=sample(strong ? -2:-1,duration:0.038)
+        let id=strong ? -2:-1
+        if samples[id]==nil {samples[id]=PulseSound.render(strong:strong,format:format)}
+        guard let b=samples[id] else {return}
         clockPlayer.scheduleBuffer(b,at:when(clockPlayer,time),options:[])
     }
     func play(_ key:Int,at time:Double?=nil,duration:Double=1.15) {
@@ -198,25 +240,20 @@ final class MicWorker {
     }
     // Small synthesized reference tones for the user's own notes. No sample packs or backing tracks.
     private func sample(_ key:Int,duration:Double)->AVAudioPCMBuffer {
-        let length=key<0 ? 0.038:min(3.5,max(0.09,(duration*40).rounded()/40))
-        let id=key<0 ? key:key*1000+Int((length*100).rounded())
+        let length=min(3.5,max(0.09,(duration*40).rounded()/40))
+        let id=key*1000+Int((length*100).rounded())
         if let hit=samples[id] {return hit}
         let n=Int(format.sampleRate*length)
         let buffer=AVAudioPCMBuffer(pcmFormat:format,frameCapacity:AVAudioFrameCount(n))!
         buffer.frameLength=AVAudioFrameCount(n)
         let dst=buffer.floatChannelData![0]
-        let hz=key<0 ? (key == -2 ? 1460.0:930.0):440*pow(2,Double(key-69)/12)
+        let hz=440*pow(2,Double(key-69)/12)
         let freq=2*Double.pi*hz
         for i in 0..<n {
             let t=Double(i)/format.sampleRate,angle=t*freq
-            let sample:Double
-            if key<0 {
-                sample=0.51*exp(-t*134)*(sin(angle)+0.23*sin(2.24*angle))
-            } else {
-                let sustain=sin(angle)+0.33*exp(-t*2.8)*sin(2.001*angle)+0.14*exp(-t*6)*sin(3.005*angle)
-                let edge=min(1,min(t*290,(length-t)*16))
-                sample=0.19*sustain*exp(-t*2.0)*edge
-            }
+            let sustain=sin(angle)+0.33*exp(-t*2.8)*sin(2.001*angle)+0.14*exp(-t*6)*sin(3.005*angle)
+            let edge=min(1,min(t*290,(length-t)*16))
+            let sample=0.19*sustain*exp(-t*2.0)*edge
             dst[i]=Float(sample)
         }
         if samples.count>84 {samples.removeAll(keepingCapacity:true)}

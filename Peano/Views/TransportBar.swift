@@ -67,6 +67,7 @@ extension Desk {
                 Glyph(icon:s.prefs.click ? "metronome.fill":"metronome",title:"节拍器",active:s.prefs.click,side:mini ? 37:43) {
                     if s.showSource {s.show(.settings)} else {s.configure{$0.click.toggle()}}
                 }.accessibilityIdentifier("click")
+                    .contextMenu {Button("打开独立节拍器"){s.show(.metronome)}}
                 HStack(spacing:0) {
                     if !mini {
                         Glyph(icon:"minus",title:"减慢速度",side:38){s.configure{$0.bpm-=1}}
@@ -96,10 +97,10 @@ extension Desk {
                 } label:{
                     HStack(spacing:mini ? 6:10) {
                         Image(systemName:s.active ? "pause.fill":"play.fill").font(.system(size:mini ? 14:17,weight:.bold))
-                        Text(s.active ? "暂停":s.showSource ? "打拍":s.state == .paused ? "继续":"开始")
+                        Text(s.starting ? "准备中":s.active ? "暂停":s.showSource ? "打拍":s.state == .paused ? "继续":"开始")
                             .font(.system(size:mini ? 16:18,weight:.semibold))
                     }.frame(minWidth:mini ? 64:tight ? 84:128,minHeight:mini ? 44:51)
-                }.buttonStyle(DeskButton(filled:true,small:mini)).accessibilityIdentifier("start")
+                }.buttonStyle(DeskButton(filled:true,small:mini)).disabled(s.starting).accessibilityIdentifier("start")
             }
         }.padding(.top,low ? 0:1)
     }

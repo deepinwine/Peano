@@ -21,8 +21,9 @@ import CoreMIDI
         }
         return s
     }
-    func testPacedSessionAndPersistence() throws {
+    func testPacedSessionAndPersistence() async throws {
         let s=try studio()
+        try await s.sound.start()
         s.configure{$0.mode = .paced;$0.first=0;$0.last=1;$0.bpm=60}
         s.start()
         XCTAssertEqual(s.state,.practice)
@@ -45,8 +46,40 @@ import CoreMIDI
         XCTAssertEqual(r.summary.rhythm,100)
         XCTAssertEqual(r.summary.extra,0)
     }
-    func testHandoffAndInterruption() throws {
+    func testSourceViewerAndDraftPreview() async throws {
         let s=try studio()
+        try await s.sound.start()
+        s.viewSource(true)
+        s.accept(.press(60,90),time:HostClock.now,from:.screen)
+        XCTAssertEqual(s.state,.ready)
+        XCTAssertNil(s.round)
+        s.viewSource(false)
+        s.accept(.press(60,90),time:HostClock.now,from:.screen)
+        XCTAssertEqual(s.state,.practice)
+        XCTAssertEqual(s.target?.keys,[64])
+        s.viewSource(true)
+        s.startClock()
+        XCTAssertEqual(s.state,.clock)
+        s.accept(.press(64,90),time:HostClock.now,from:.screen)
+        s.viewSource(false)
+        XCTAssertEqual(s.state,.paused)
+        XCTAssertEqual(s.target?.keys,[64])
+        s.start()
+        s.accept(.press(64,90),time:HostClock.now,from:.screen)
+        XCTAssertEqual(s.target?.keys,[62])
+        s.pause()
+        var score=s.work.score
+        for i in score.bars.indices where i>0 {score.bars[i].verified=false}
+        try s.changeScore(score)
+        s.listen()
+        XCTAssertEqual(s.checkPlan?.steps.map(\.bar),[0,0,0,0])
+        s.pause()
+        s.check(score,bar:1)
+        XCTAssertEqual(s.checkPlan?.steps.map(\.bar),[1,1,1,1])
+    }
+    func testHandoffAndInterruption() async throws {
+        let s=try studio()
+        try await s.sound.start()
         s.configure{$0.mode = .paced;$0.bpm=90}
         s.start()
         s.origin=HostClock.now-3
@@ -58,6 +91,9 @@ import CoreMIDI
         s.start()
         XCTAssertEqual(s.plan.preferences.first,1)
         XCTAssertEqual(s.counting,4)
+        s.finish()
+        XCTAssertEqual(s.latest?.rows.filter{$0.bar==0}.count,4)
+        XCTAssertEqual(s.latest?.preferences.first,0)
         s.background()
         XCTAssertFalse(s.sound.ready)
         XCTAssertFalse(s.sound.listening)
@@ -126,9 +162,31 @@ import CoreMIDI
     private func check(_ status:OSStatus,at line:Int = #line)throws {
         if status != noErr {throw Problem.message("Core MIDI status \(status) at \(line)")}
     }
+    func testRealTimeVisualReaction() async throws {
+        let s=try studio()
+        s.configure{$0.first=0;$0.last=1;$0.mode = .paced;$0.bpm=60;$0.leadMS=300}
+        try await s.sound.start()
+        s.start()
+        let deadline=HostClock.now+14.0
+        var tapped=Set<Int>()
+        while s.state == .practice && HostClock.now<deadline {
+            if let j=s.focus,let key=s.target?.keys.first,tapped.insert(j).inserted {
+                try await Task.sleep(for:.milliseconds(350))
+                s.touch(key,down:true,when:HostClock.now)
+                s.touch(key,down:false,when:HostClock.now)
+            } else {try await Task.sleep(for:.milliseconds(6))}
+        }
+        let result=try XCTUnwrap(s.latest)
+        XCTAssertEqual(tapped.count,8)
+        XCTAssertEqual(result.summary.pitch,100)
+        XCTAssertEqual(result.summary.rhythm,100)
+        let values=result.rows.flatMap{$0.offsets.values}
+        print("Eight visual cues with 350ms response, signed offsets (ms)",values)
+        XCTAssertTrue(values.allSatisfy{(30...190).contains($0)})
+    }
     func testPlayerNodeTickSpacing() async throws {
         let sound=Sound()
-        try sound.start()
+        try await sound.start()
         defer{sound.stopObservingClicks();sound.shutdown()}
         let meter=AudioMeter()
         sound.observeClicks{ pcm,at in meter.ingest(pcm,at:at) }

@@ -14,8 +14,10 @@ struct TonePanel:View {
                             Button {edit.update{$0.key-=1}}label:{Image(systemName:"minus.circle.fill").font(.title2)}.accessibilityIdentifier("semitoneDown")
                             Spacer()
                             Button {
-                                do {try s.sound.start(record:s.sound.listening);s.sound.play(note.key)}
-                                catch {s.inputError=error.localizedDescription}
+                                Task {
+                                    do {try await s.sound.start(record:s.sound.listening);s.sound.play(note.key)}
+                                    catch {s.inputError=error.localizedDescription}
+                                }
                             }label:{Text(keyName(note.key)).font(.title2.bold())}
                             Spacer()
                             Button {edit.update{$0.key+=1}}label:{Image(systemName:"plus.circle.fill").font(.title2)}.accessibilityIdentifier("semitoneUp")

@@ -112,6 +112,11 @@ enum ScoreImport {
         let parts=root.many("part")
         guard (1...2).contains(parts.count) else { throw Problem.message("请只导出钢琴声部，含一个双谱表或两个单谱表。") }
         var totalStaves=parts.count,bpm:Int?,noteCount=0,notice=Set<String>()
+        // MusicXML exported by optical recognition still needs a human pass,
+        // even when opened directly instead of being linked to a source PDF.
+        let software=root.one("identification")?.one("encoding")?.many("software") ?? []
+        let audiveris=software.contains { $0.text.localizedCaseInsensitiveContains("Audiveris") }
+        if audiveris { notice.insert("这份谱由 Audiveris 识别生成。请核对休止、变音和连音，再确认要练习的小节。") }
         for (partID,part) in parts.enumerated() {
             var meter=Meter(), divisions=1, key=0, clefs=["G","F"], page=0
             let bars=part.many("measure")
@@ -188,7 +193,7 @@ enum ScoreImport {
                     b.span=implicit && high>0 ? high : max(high,meter.length)
                     if high>meter.length { b.issues.append("小节时值过长") }
                     if !implicit && high>0 && high<meter.length { b.issues.append("小节时值不足") }
-                    b.verified = !scanned
+                    b.verified = !scanned && !audiveris
                     score.bars.append(b)
                 } else {
                     b.span=max(b.span,high)

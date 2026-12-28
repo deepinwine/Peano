@@ -16,6 +16,7 @@ struct Panels:View {
                     if let latest=s.latest {ResultView(record:latest).panelTitle("练习完成"){s.panel=nil}}
                 case .importer:ImportView()
                 case .calibration:CalibrationView()
+                case .metronome:MetronomeView()
                 case .help:HelpView()
                 case .review:EmptyView()
                 }

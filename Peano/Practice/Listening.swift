@@ -5,10 +5,18 @@ extension Studio {
         guard source == .screen,state != .listen,state != .check else {return}
         if down {
             accept(.press(key,90),time:when,from:.screen)
-            if !sound.ready {
-                do {try sound.start()}catch{errorMessage=error.localizedDescription;return}
+            if sound.ready {sound.play(key)}
+            else {
+                let token=runGeneration
+                Task { @MainActor [weak self] in
+                    guard let self,self.source == .screen,token==self.runGeneration else {return}
+                    do {
+                        try await self.sound.start()
+                        guard self.source == .screen,token==self.runGeneration,HostClock.now-when<0.85 else {return}
+                        self.sound.play(key,duration:self.pressed.contains(key) ? 1.15:0.22)
+                    } catch is CancellationError {} catch {self.errorMessage=error.localizedDescription}
+                }
             }
-            sound.play(key)
         } else {
             accept(.lift(key),time:when,from:.screen)
             sound.lift(key)
@@ -32,6 +40,7 @@ extension Studio {
                 if panel == .inputs {pressed.insert(key)}
                 return
             }
+            guard loaded, !showSource, !reviewAfterDismiss else {return}
             if state == .ready,prefs.mode == .wait,preflight==nil {start()}
             pressed.insert(key)
             guard state == .practice else {
@@ -81,7 +90,8 @@ extension Studio {
         }
         guard token==micAccess,panel == .inputs else {return}
         do {
-            try sound.start(record:true,reference:device.reference,gate:device.gate)
+            try await sound.start(record:true,reference:device.reference,gate:device.gate)
+            guard token==micAccess,panel == .inputs else {sound.shutdown();return}
             choose(.mic);micPitch=nil
             inputError=nil
         } catch {inputError=error.localizedDescription}

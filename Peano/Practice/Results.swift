@@ -54,6 +54,7 @@ struct ResultView:View {
                         statistic("弹对","\(summary.matched)")
                     }
                     HStack(spacing:15) {
+                        detail("错音",summary.wrong)
                         detail("漏弹",summary.missed)
                         detail("多弹",summary.extra)
                         if paced {detail("偏早",summary.early);detail("偏晚",summary.late)}
@@ -88,7 +89,7 @@ struct ResultView:View {
                             Text("第 \(bar+1) 小节").font(.headline)
                             Spacer()
                             if stats.early+stats.late>0 {Text("\(stats.early+stats.late) 音偏拍").font(.caption).foregroundStyle(Color.ochre)}
-                            Text(percentText(stats.pitch)).foregroundStyle(stats.missed+stats.extra>0 ? Color.correction:.jade).monospacedDigit()
+                            Text(percentText(stats.pitch)).foregroundStyle(stats.missed+stats.extra+stats.wrong>0 ? Color.correction:.jade).monospacedDigit()
                         }
                     }
                 }
@@ -115,8 +116,12 @@ struct ResultView:View {
                 if row.uncertain {Text("未评估").foregroundStyle(Color.quiet)}
                 else if !row.hasProblem {Image(systemName:"checkmark.circle.fill").foregroundStyle(Color.jade)}
             }
-            if !row.missing.isEmpty {Text("漏弹  "+keyLabel(row.missing)).foregroundStyle(Color.correction)}
-            if !row.extras.isEmpty {Text("多弹  "+keyLabel(row.extras)).foregroundStyle(Color.correction)}
+            if row.substitutions>0 {
+                Text("应弹  "+keyLabel(row.missing)+"    实弹  "+keyLabel(row.extras)).foregroundStyle(Color.correction)
+            } else {
+                if !row.missing.isEmpty {Text("漏弹  "+keyLabel(row.missing)).foregroundStyle(Color.correction)}
+                if !row.extras.isEmpty {Text("多弹  "+keyLabel(row.extras)).foregroundStyle(Color.correction)}
+            }
             if paced {
                 ForEach(row.offsets.keys.sorted(),id:\.self) {key in
                     let ms=row.offsets[key] ?? 0

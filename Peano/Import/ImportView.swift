@@ -65,13 +65,7 @@ struct ImportView:View {
             }
             if busy {Section {ProgressView(progress)}}
             if !failure.isEmpty {Section {Text(failure).foregroundStyle(Color.ochre)}}
-            Section("让识谱更准确") {
-                Label("优先使用原始 PDF，保持谱线水平。",systemImage:"doc.richtext")
-                Label("截图要包含完整的谱号、调号和上下谱表。",systemImage:"viewfinder")
-                Label("本机初读适合清晰简单的印刷谱。复杂和弦和多声部请逐小节校对。",systemImage:"checkmark.bubble")
-                NavigationLink("用 Mac 辅助识谱"){MacGuide()}
-            }.font(.subheadline)
-            #if DEBUG
+            #if DEBUG && targetEnvironment(simulator)
             if ProcessInfo.processInfo.arguments.contains("-uiFixtures") {
                 Section("模拟器测试") {
                     ForEach(["step.pdf","mix.png","step.mxl","tiny.png"],id:\.self){sample in
@@ -82,6 +76,12 @@ struct ImportView:View {
                 }
             }
             #endif
+            Section("让识谱更准确") {
+                Label("优先使用原始 PDF，保持谱线水平。",systemImage:"doc.richtext")
+                Label("截图要包含完整的谱号、调号和上下谱表。",systemImage:"viewfinder")
+                Label("本机初读适合清晰简单的印刷谱。复杂和弦和多声部请逐小节校对。",systemImage:"checkmark.bubble")
+                NavigationLink("用 Mac 辅助识谱"){MacGuide()}
+            }.font(.subheadline)
         }
     }
     func line(_ icon:String,_ title:String,_ caption:String)->some View {
@@ -130,38 +130,37 @@ struct ImportView:View {
                     }
                 } header:{Text("根据谱面设置")} footer:{Text("本机初读采用所选拍号和调号，变拍、休止与多声部请在校谱页复核。")}
             }
-            if !failure.isEmpty {Section {Text(failure).foregroundStyle(Color.ochre).font(.subheadline)}}
             Section {
-                if busy {
-                    ProgressView(progress)
-                    Button("取消识别",role:.cancel){cancel()}
-                } else {
-                    Button {
-                        if s.pendingAssociation && (s.hasScore || !s.work.history.isEmpty) {replacement=true}
-                        else {run(f)}
-                    }label:{
-                        Label(f.origin.scan ? "在本机识谱":"读取乐谱",systemImage:f.origin.scan ? "text.viewfinder":"music.quarternote.3")
-                            .font(.headline).foregroundStyle(Color.jade)
-                    }.disabled(name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || config.last-config.first>=24)
-                        .accessibilityIdentifier("transcribe")
-                    if f.origin.scan && !s.pendingAssociation {
-                        Button("只保留原谱，配合节拍器练习"){save(Score(name:name,tempo:60,bars:[]),file:f)}
-                            .accessibilityIdentifier("originalOnly")
-                    }
-                    if !s.pendingAssociation {Button("换一份文件"){s.importFile=nil;selected=nil;failure=""}}
-                    if f.origin.scan {NavigationLink("用 Mac 辅助识谱"){MacGuide()}}
-                }
+                if !s.pendingAssociation {Button("换一份文件"){s.importFile=nil;selected=nil;failure=""}.disabled(busy)}
+                if f.origin.scan {NavigationLink("用 Mac 辅助识谱"){MacGuide()}.disabled(busy)}
             }
         }
         .safeAreaInset(edge:.bottom) {
-            if f.origin.scan && !busy {
-                Button("在本机识谱"){
-                    if s.pendingAssociation && (s.hasScore || !s.work.history.isEmpty) {replacement=true}else {run(f)}
-                }.buttonStyle(DeskButton(filled:true)).padding(.vertical,9)
-                .frame(maxWidth:.infinity).background(.ultraThinMaterial)
-                .disabled(name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || config.last-config.first>=24)
-                .accessibilityIdentifier("scanStart")
-            }
+            VStack(spacing:10) {
+                if !failure.isEmpty {
+                    Text(failure).foregroundStyle(Color.ochre).font(.subheadline).fixedSize(horizontal:false,vertical:true)
+                        .accessibilityIdentifier("scanFailure")
+                }
+                if config.last-config.first>=24 {Text("一次最多 24 页，请缩小范围。").foregroundStyle(Color.ochre).font(.footnote)}
+                HStack(spacing:16) {
+                    if busy {
+                        ProgressView(progress)
+                        Button("取消识别"){cancel()}.buttonStyle(DeskButton())
+                    } else {
+                        if f.origin.scan && !s.pendingAssociation {
+                            Button("仅保留原谱"){save(Score(name:name,tempo:60,bars:[]),file:f)}
+                                .buttonStyle(DeskButton()).accessibilityIdentifier("originalOnly")
+                                .disabled(name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
+                        }
+                        Button(f.origin.scan ? "在本机识谱":"读取乐谱"){
+                            if s.pendingAssociation && (s.hasScore || !s.work.history.isEmpty) {replacement=true}
+                            else {run(f)}
+                        }.buttonStyle(DeskButton(filled:true))
+                        .disabled(name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || config.last-config.first>=24)
+                        .accessibilityIdentifier(f.origin.scan ? "scanStart":"transcribe")
+                    }
+                }
+            }.padding(.horizontal,20).padding(.vertical,11).frame(maxWidth:.infinity).background(.ultraThinMaterial)
         }
     }
     func loadImage(_ item:PhotosPickerItem) {

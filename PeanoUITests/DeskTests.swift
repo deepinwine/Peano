@@ -60,6 +60,38 @@ import XCTest
         save("corrected")
         app.terminate();app.launch();expectHint("C♯4")
     }
+    func testImageAndOriginalFallback() {
+        tap("import");tap("fixture-mix.png");tap("scanStart")
+        XCTAssertTrue(element("approveBar").waitForExistence(timeout:15))
+        tap("approveBar");tap("saveRevision")
+        expectHint("D4")
+        tap("import");tap("fixture-tiny.png");tap("scanStart")
+        XCTAssertTrue(element("scanFailure").waitForExistence(timeout:8))
+        let original=element("originalOnly")
+        XCTAssertTrue(original.waitForExistence(timeout:8))
+        if !original.isHittable {app.swipeUp()}
+        original.tap()
+        XCTAssertTrue(element("关联乐谱").waitForExistence(timeout:6))
+        tap("start");tap("start")
+        tap("关联乐谱");tap("fixture-step.mxl");tap("transcribe")
+        XCTAssertTrue(element("approveBar").waitForExistence(timeout:9))
+        tap("approveBar");tap("saveRevision");expectHint("C4")
+    }
+    func testMetronomeAndPacedReview() {
+        tap("settings")
+        let standalone=element("standaloneClock")
+        if !standalone.isHittable {app.swipeUp()}
+        tap("standaloneClock");tap("6/8");tap("runClock")
+        XCTAssertTrue(element("停止").waitForExistence(timeout:4))
+        save("clock")
+        tap("runClock");tap("关闭")
+        tap("region");tap("bar1");tap("bar1");tap("applyRange")
+        tap("跟节拍弹");tap("start")
+        XCTAssertTrue(element("retryProblem").waitForExistence(timeout:13))
+        save("missed")
+        tap("retryProblem");expectHint("C4")
+        XCTAssertTrue(element("tempo").label.contains("48"))
+    }
     func testSwitchHandsAndSettings() {
         tap("左手");expectHint("C3")
         tap("双手");expectHint("C4")

@@ -30,7 +30,7 @@ struct SettingsView:View {
                 HStack {Text("节拍音量");Slider(value:$m.device.clickVolume,in:0...1)}
                 HStack {Text("琴键音量");Slider(value:$m.device.keysVolume,in:0...1)}
                 if s.sound.ready {LabeledContent("输出",value:s.sound.output)}
-                Button("独立节拍器"){s.panel=nil;s.startClockFromDesk()}
+                Button("独立节拍器"){s.panel = .metronome}.accessibilityIdentifier("standaloneClock")
             } header:{Text("节拍器与声音")} footer:{Text("跟拍时始终显示拍点，关闭发声可只看闪拍。6/8 拍按附点四分音符计拍。")}
             Section {
                 Button {s.panel = .inputs} label:{LabeledContent("输入方式",value:s.label)}
@@ -50,14 +50,6 @@ struct SettingsView:View {
             }
         }.panelTitle("练习设置"){s.panel=nil}
         .onChange(of:s.device){_,_ in s.applyDevice()}
-    }
-}
-extension Studio {
-    func startClockFromDesk() {
-        Task { @MainActor in
-            try? await Task.sleep(for:.milliseconds(410))
-            if panel==nil && !active {startClock()}
-        }
     }
 }
 struct CalibrationView:View {
@@ -104,7 +96,7 @@ struct HelpView:View {
             }
             Section("跟节拍弹"){
                 Text("点开始后先听一小节预备拍。提前亮键只提示位置，跟着拍子按下。绿色表示正确，橙色表示音高正确但偏早或偏晚，红色表示有漏弹或多弹。")
-                Text("音高得分 = 匹配音数 ÷（匹配音数 + 漏弹音数 + 多弹音数）。合拍率 = 容差内的音数 ÷ 匹配音数。音高和起音时间分别计算，未评估音不进入分母。")
+                Text("音高得分 = 匹配音数 ÷（匹配音数 + 错音数 + 漏弹音数 + 多弹音数）。合拍率 = 容差内的音数 ÷ 匹配音数。音高和起音时间分别计算，同一拍按错键算一次错音。未评估音不进入分母。")
             }
             Section("单音与隐私"){
                 Text("麦克风用于清楚的单旋律，和弦与重叠音请选 MIDI。开启后可测底噪，弹 A4 校准标准音。原稿、校对和成绩保存在本机，不存录音。")

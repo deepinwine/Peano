@@ -14,7 +14,11 @@ final class ScoreTests:XCTestCase {
     func testThreeCompositions() throws {
         for (id,n) in [("step",46),("mix",73),("voices",79)] {
             var source=try sample(id)
-            let mxl=try sample(id,ext:"mxl")
+            var mxl=try sample(id,ext:"mxl")
+            XCTAssertTrue(mxl.needsReview)
+            XCTAssertTrue(mxl.warnings.contains{$0.contains("Audiveris")})
+            XCTAssertTrue(positions(mxl).isEmpty)
+            for i in mxl.bars.indices {mxl.bars[i].verified=true}
             XCTAssertEqual(source.bars.count,8)
             XCTAssertEqual(positions(source).count,n,id)
             XCTAssertEqual(positions(source),positions(mxl),id)
@@ -43,6 +47,8 @@ final class ScoreTests:XCTestCase {
         let both=s.attacks(from:0,to:1,hand:.both)
         XCTAssertEqual(both.count,2);XCTAssertEqual(both.first?.length,5*ppq)
         XCTAssertEqual(s.attacks(from:1,to:1,hand:.right).count,2)
+        let playback=Transport(s,Preferences(last:1),audition:true)
+        XCTAssertEqual(playback.steps.first?.sustains[60],5)
     }
     func testMeter() {
         let m=Meter(beats:6,unit:8)

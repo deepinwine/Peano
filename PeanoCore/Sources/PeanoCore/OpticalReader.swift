@@ -139,7 +139,18 @@ extension PrintedPage {
 }
 
 enum OpticalReader {
-    static func recognize(_ data:Data,pdf:Bool,name:String,config:ScanSettings,progress:((Int,Int)->Void)?=nil) throws -> Score {
+    struct PageIdentity:Hashable {
+        var id:UUID
+        var layout:ScanSettings.Layout
+        var meter:Meter
+        var fifths:Int
+        var page:Int
+        var first:Bool
+    }
+    typealias ReadPage=(bars:[Bar],staves:Int,warnings:[String])
+    final class Cache { var pages=[PageIdentity:ReadPage]() }
+    static func recognize(_ data:Data,pdf:Bool,name:String,config:ScanSettings,
+                          cache:Cache?=nil,id:UUID=UUID(),progress:((Int,Int)->Void)?=nil) throws -> Score {
         let doc=pdf ? CGDataProvider(data:data as CFData).flatMap(CGPDFDocument.init):nil
         if pdf && (doc==nil || doc?.isUnlocked==false) {throw Problem.message("PDF 无法打开，请使用没有密码的文件。")}
         let n=doc?.numberOfPages ?? 1
@@ -152,16 +163,23 @@ enum OpticalReader {
             try Task.checkCancellation()
             progress?(i-config.first+1,config.last-config.first+1)
             do {
-                let result=try autoreleasepool {
-                    let image:CGImage
-                    if let doc {
-                        guard let p=doc.page(at:i+1) else {throw Problem.message("找不到页面")}
-                        image=try PrintedPage.pdfImage(p)
-                    } else { image=try PrintedPage.image(data) }
-                    return try PrintedPage(image).read(config,index:i,start:score.bars.count)
+                let key=PageIdentity(id:id,layout:config.layout,meter:config.meter,fifths:config.fifths,page:i,first:score.bars.isEmpty)
+                let result:ReadPage
+                if let hit=cache?.pages[key] {result=hit}
+                else {
+                    result=try autoreleasepool {
+                        let image:CGImage
+                        if let doc {
+                            guard let p=doc.page(at:i+1) else {throw Problem.message("找不到页面")}
+                            image=try PrintedPage.pdfImage(p)
+                        } else { image=try PrintedPage.image(data) }
+                        return try PrintedPage(image).read(config,index:i,start:score.bars.count)
+                    }
+                    if (cache?.pages.count ?? 0)>48 {cache?.pages.removeAll()}
+                    cache?.pages[key]=result
                 }
                 score.staves=max(score.staves,result.staves)
-                score.bars+=result.bars
+                for var b in result.bars {b.label=String(score.bars.count+1);score.bars.append(b)}
                 warnings.formUnion(result.warnings)
             } catch is CancellationError { throw CancellationError() }
             catch {

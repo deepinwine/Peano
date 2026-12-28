@@ -49,6 +49,17 @@ struct Desk:View {
         s.micAccess+=1;s.measuringNoise=false
         s.inputError=nil;s.pressed.removeAll()
         if s.state == .check || s.state == .clock {s.halt()}
+        if s.panel==nil {
+            s.pendingAssociation=false;s.importFile=nil
+            if s.reviewAfterDismiss {
+                s.reviewAfterDismiss=false
+                Task { @MainActor in
+                    await Task.yield()
+                    if s.panel==nil {s.show(.review)}
+                }
+                return
+            }
+        }
         if s.panel == nil && s.latest != nil && s.focus == nil && s.state == .ready && s.hasScore {
             s.prepare()
         }
@@ -135,14 +146,14 @@ struct Desk:View {
                         Button {s.listen()}label:{Label(s.state == .listen ? "停止":"试听",systemImage:s.state == .listen ? "stop.fill":"headphones")}
                             .font(.system(size:15,weight:.medium)).foregroundStyle(s.state == .listen ? Color.jade:.ink).accessibilityIdentifier("listen")
                         if !tight {Divider().frame(height:22)}
-                        if s.work.card.origin.scan {Button("原稿"){s.pause();s.showSource=true}}
+                        if s.work.card.origin.scan {Button("原稿"){s.viewSource(true)}}
                         Button {s.show(.review)}label:{Label("校谱",systemImage:"pencil.line")}.font(.system(size:15,weight:.medium)).accessibilityIdentifier("review")
                         Glyph(icon:"magnifyingglass",title:"谱面大小",side:37){zoom=true}.popover(isPresented:$zoom){zoomControl(s)}
                     } else {
                         Glyph(icon:s.state == .listen ? "stop.fill":"headphones",title:"试听",side:34){s.listen()}
                         Menu {
                             Button("校对乐谱",systemImage:"pencil.line"){s.show(.review)}
-                            if s.work.card.origin.scan {Button("查看原稿",systemImage:"doc"){s.pause();s.showSource=true}}
+                            if s.work.card.origin.scan {Button("查看原稿",systemImage:"doc"){s.viewSource(true)}}
                             Button("谱面大小",systemImage:"magnifyingglass"){zoom=true}
                             Button("练习记录",systemImage:"clock.arrow.circlepath"){s.show(.history)}
                             Button("连接和输入",systemImage:"pianokeys"){s.show(.inputs)}
@@ -152,7 +163,7 @@ struct Desk:View {
                     }
                 } else {
                     Button("重新识别"){s.rescan()}
-                    Button(s.hasScore ? "回到练习":"关联乐谱"){if s.hasScore {s.showSource=false}else {s.associate()}}
+                    Button(s.hasScore ? "回到练习":"关联乐谱"){if s.hasScore {s.viewSource(false)}else {s.associate()}}
                         .buttonStyle(DeskButton(selected:true,small:true))
                 }
             }.padding(.horizontal,compact ? 9:18).padding(.vertical,low ? 0:compact ? 7:11)

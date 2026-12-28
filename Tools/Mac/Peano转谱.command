@@ -1,4 +1,4 @@
 #!/bin/zsh
 set -eu
-cd "$(dirname "$0")"
-exec xcrun swift Convert.swift "$@"
+here="$(cd "$(dirname "$0")" && pwd)"
+exec xcrun swift "$here/Convert.swift" "$@"

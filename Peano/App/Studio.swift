@@ -3,7 +3,7 @@ import Observation
 import UIKit
 
 enum Panel:String,Identifiable {
-    case library, inputs, settings, region, history, result, importer, review, calibration, help
+    case library, inputs, settings, region, history, result, importer, review, calibration, metronome, help
     var id:Self {self}
 }
 enum RunState:Equatable {
@@ -26,6 +26,7 @@ struct DeviceSettings:Codable,Equatable {
     var keysVolume=0.76
     var clickVolume=0.65
     var looseMeter=Meter()
+    var clockTempo:Int?
     var showLabels=true
     var showKeyboard=true
     func delay(_ source:Source)->Int {source == .midi ? midiDelay:source == .mic ? micDelay:touchDelay}
@@ -69,6 +70,7 @@ struct DeviceSettings:Codable,Equatable {
     var docPage=0
     var importFile:PickedFile?
     var pendingAssociation=false
+    var reviewAfterDismiss=false
     var micLevel=0.0
     var micPitch:Pitch?
     var measuringNoise=false
@@ -79,10 +81,15 @@ struct DeviceSettings:Codable,Equatable {
     var micFailed=false
     var checkingBar:Int?
     var flags=[String]()
-    var clickOnly=false
+    var starting=false
+    @ObservationIgnored var runGeneration=0
     var inputError:String?
     var overlayInput=false
-    var clockMeter:Meter { work.score.bars.indices.contains(barIndex) ? work.score.bars[barIndex].meter:device.looseMeter }
+    var clockMeter:Meter {
+        if panel == .metronome || panel == .calibration {return panel == .calibration ? Meter():device.looseMeter}
+        return work.score.bars.indices.contains(barIndex) ? work.score.bars[barIndex].meter:device.looseMeter
+    }
+    var clockSpeed:Int {panel == .calibration ? 60:panel == .metronome ? (device.clockTempo ?? prefs.bpm):prefs.bpm}
     var hasScore:Bool {loaded && !work.score.bars.isEmpty}
     var canStart:Bool {hasScore && !plan.steps.isEmpty}
     var active:Bool {state.active}
@@ -111,6 +118,7 @@ struct DeviceSettings:Codable,Equatable {
         return nil
     }
     @ObservationIgnored var round:PracticeRound?
+    @ObservationIgnored var completedBars=[StepGrade]()
     @ObservationIgnored var timer:Timer?
     @ObservationIgnored var origin=0.0
     @ObservationIgnored var runStart=0.0
@@ -233,7 +241,10 @@ struct DeviceSettings:Codable,Equatable {
     func show(_ p:Panel) {
         pause()
         if p == .importer {importFile=nil;pendingAssociation=false}
-        if p == .review {checkingBar=nil}
+        if p == .review {
+            checkingBar=nil
+            if panel != nil {reviewAfterDismiss=true;panel=nil;return}
+        }
         panel=p
     }
     func choose(_ source:Source) {
