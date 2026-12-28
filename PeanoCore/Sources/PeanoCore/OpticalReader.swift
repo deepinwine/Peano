@@ -7,8 +7,8 @@ extension PrintedPage {
         var staff:Int
         var x:Double {item.x}
     }
-    func read(_ config:ScanSettings,index:Int,start:Int) throws -> (bars:[Bar],staves:Int,warnings:[String]) {
-        let lines=staves()
+    func read(_ config:ScanSettings,index:Int,start:Int,detected:[Staff]?=nil) throws -> OpticalReader.ReadPage {
+        let lines=detected ?? staves()
         guard !lines.isEmpty else {
             throw Problem.message("没有找到清晰的五线谱。请用原始 PDF，或截取水平、包含完整谱号的白底谱行。")
         }
@@ -149,6 +149,63 @@ enum OpticalReader {
     }
     typealias ReadPage=(bars:[Bar],staves:Int,warnings:[String])
     final class Cache { var pages=[PageIdentity:ReadPage]() }
+    // On a narrow raster a single pixel can change a beam or a hollow
+    // notehead. Compare complete readings of each bar, never merge
+    // individual guesses into a new chord. All output still needs review.
+    private struct Observation:Hashable {
+        let key:Int,at:Int,length:Int,staff:Int
+        let tieIn:Bool,tieOut:Bool
+        init(_ n:Tone) {
+            key=n.key;at=n.at;length=n.length;staff=n.staff
+            tieIn=n.tieIn;tieOut=n.tieOut
+        }
+    }
+    static func scan(_ image:CGImage,config:ScanSettings,index:Int,start:Int)throws->ReadPage {
+        let page=try PrintedPage(image), lines=page.staves()
+        let initial=try page.read(config,index:index,start:start,detected:lines)
+        guard !lines.isEmpty,lines.map(\.d).sorted()[lines.count/2]<14,
+              page.width*page.height<=4_000_000 else {return initial}
+        var readings=[initial]
+        for (scale,lighten) in [(1.5,0),(1.0,15),(2.0,0)] {
+            try Task.checkCancellation()
+            do {
+                let other=try autoreleasepool {
+                    try PrintedPage(image,scale:scale,lighten:lighten).read(config,index:index,start:start)
+                }
+                readings.append(other)
+            } catch is CancellationError {throw CancellationError()}
+            catch {continue}
+        }
+        guard readings.count>1 else {return initial}
+        func agrees(_ a:ReadPage,_ b:ReadPage)->Bool {
+            a.staves==b.staves && a.bars.count==b.bars.count
+        }
+        var cohort=[ReadPage]()
+        for reading in readings {
+            let compatible=readings.filter{agrees($0,reading)}
+            if compatible.count>cohort.count {cohort=compatible}
+        }
+        guard var result=cohort.first else {return initial}
+        if cohort.count != readings.count {
+            result.warnings.append("不同尺寸下的谱表或小节线有差异，请核对小节数。")
+        }
+        if !agrees(result,initial) {result.warnings.append(contentsOf:initial.warnings)}
+        for i in result.bars.indices {
+            let bars=cohort.map{$0.bars[i]}
+            let shapes=bars.map{Set($0.tones.map(Observation.init))}
+            guard Set(shapes).count>1 else {continue}
+            let valid=bars.indices.filter{bars[$0].lastTick<=bars[$0].span}
+            let options=valid.isEmpty ? Array(bars.indices):valid
+            func disagreement(_ j:Int)->Int {
+                let distance=shapes.reduce(0){$0+$1.symmetricDifference(shapes[j]).count}
+                return distance+(bars[j].lastTick==bars[j].span ? 0:2)
+            }
+            let choice=options.min{disagreement($0)<disagreement($1)} ?? 0
+            result.bars[i]=bars[choice]
+            result.bars[i].issues.insert("不同尺寸下识别有差异，请对照原稿",at:0)
+        }
+        return result
+    }
     static func recognize(_ data:Data,pdf:Bool,name:String,config:ScanSettings,
                           cache:Cache?=nil,id:UUID=UUID(),progress:((Int,Int)->Void)?=nil) throws -> Score {
         let doc=pdf ? CGDataProvider(data:data as CFData).flatMap(CGPDFDocument.init):nil
@@ -173,7 +230,7 @@ enum OpticalReader {
                             guard let p=doc.page(at:i+1) else {throw Problem.message("找不到页面")}
                             image=try PrintedPage.pdfImage(p)
                         } else { image=try PrintedPage.image(data) }
-                        return try PrintedPage(image).read(config,index:i,start:score.bars.count)
+                        return try scan(image,config:config,index:i,start:score.bars.count)
                     }
                     if (cache?.pages.count ?? 0)>48 {cache?.pages.removeAll()}
                     cache?.pages[key]=result

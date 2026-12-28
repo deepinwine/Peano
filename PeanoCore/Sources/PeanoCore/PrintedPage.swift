@@ -16,17 +16,22 @@ struct ScanSettings:Codable,Equatable {
 struct PrintedPage {
     let width:Int, height:Int
     let gray:[UInt8] // top row first, white is 255
-    init(_ image:CGImage) throws {
-        let w=image.width,h=image.height
+    init(_ image:CGImage,scale:Double=1,lighten:Int=0) throws {
+        guard scale.isFinite,(1...2).contains(scale) else {throw Problem.message("无效的识谱缩放比例。")}
+        let w=Int((Double(image.width)*scale).rounded()),h=Int((Double(image.height)*scale).rounded())
         guard w>0,h>0,w<=8192,h<=8192,w*h<=20_000_000 else { throw Problem.message("图像尺寸不合适，请截取单页或一段。") }
         var pixels=[UInt8](repeating:255,count:w*h)
         let ok=pixels.withUnsafeMutableBytes { raw->Bool in
             guard let c=CGContext(data:raw.baseAddress,width:w,height:h,bitsPerComponent:8,bytesPerRow:w,
                                   space:CGColorSpaceCreateDeviceGray(),bitmapInfo:CGImageAlphaInfo.none.rawValue) else { return false }
+            if scale != 1 {c.interpolationQuality = .high}
             c.draw(image,in:CGRect(x:0,y:0,width:w,height:h))
             return true
         }
         guard ok else { throw Problem.message("无法读取图像。") }
+        if lighten>0 {
+            for i in pixels.indices {pixels[i]=UInt8(clamping:Int(pixels[i])+lighten)}
+        }
         width=w;height=h;gray=pixels
     }
     static func image(_ data:Data) throws -> CGImage {

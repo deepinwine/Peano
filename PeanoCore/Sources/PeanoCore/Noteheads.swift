@@ -68,6 +68,16 @@ extension PrintedPage {
                             if q>best.quality {best.kind=kind;best.quality=q;best.x=x+dx*d}
                         }
                     }
+                    // Half-pixel uncertainty matters on small screenshots. Recheck
+                    // borderline hollow heads without moving their staff degree.
+                    if d<14 && best.kind==1 && (0.705...0.762).contains(best.quality) {
+                        for dy in [-0.5,0.5] {
+                            for dx in [0.0,-0.075,0.075,-0.15,0.15] {
+                                let q=quality(1,x:x+dx*d,y:y+dy,space:d,line:step%2==0)
+                                if q>best.quality {best.quality=q;best.x=x+dx*d}
+                            }
+                        }
+                    }
                     if best.quality>(best.kind==1 ? 0.762:0.814) { candidates.append(best) }
                 }
             }
@@ -121,7 +131,7 @@ extension PrintedPage {
                     let v=end+sign*Double(j)*d/12
                     let black=[0.27,0.38,0.49].filter{ink(stem.x+side*d*$0,v)}.count>=2
                     if black { n+=1 } else {n=0}
-                    if n>=3 && !prev {runs+=1;prev=true}
+                    if n>=4 && !prev {runs+=1;prev=true}
                     if n==0 {prev=false}
                 }
                 beams=max(beams,runs)
@@ -138,11 +148,18 @@ extension PrintedPage {
         }
         // Local accidentals. The tall stroke of a flat rises above its bowl.
         // Sharp and natural have two parallel strokes, with different widths.
+        // Antialiasing can lighten the narrow vertical strokes while
+        // the surrounding staff lines and noteheads stay dark.
+        func accidentalInk(_ x:Double,_ y:Double)->Bool {
+            let i=Int(x.rounded()), j=Int(y.rounded())
+            guard (0..<width).contains(i),(0..<height).contains(j) else {return false}
+            return gray[j*width+i]<(d<14 ? 215:172)
+        }
         var longs=[(x:Double,t:Double,b:Double)]()
         for x in stride(from:h.x-2.0*d,through:h.x-0.79*d,by:1) {
             var top=0,bottom=0
-            while top<Int(d*1.8) && ink(x,y-Double(top)) {top+=1}
-            while bottom<Int(d*1.4) && ink(x,y+Double(bottom)) {bottom+=1}
+            while top<Int(d*1.8) && accidentalInk(x,y-Double(top)) {top+=1}
+            while bottom<Int(d*1.4) && accidentalInk(x,y+Double(bottom)) {bottom+=1}
             if Double(top+bottom)>1.28*d {
                 if let prev=longs.last, x-prev.x<0.19*d {
                     longs[longs.count-1]=(x,max(prev.t,Double(top)/d),max(prev.b,Double(bottom)/d))
