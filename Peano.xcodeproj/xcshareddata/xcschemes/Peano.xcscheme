@@ -29,6 +29,20 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "C39D58FCEA1773CA7917BC5A"
+               BuildableName = "PeanoTests.xctest"
+               BlueprintName = "PeanoTests"
+               ReferencedContainer = "container:Peano.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "1D1EEC93366BB8EC6E843032"
                BuildableName = "PeanoUITests.xctest"
                BlueprintName = "PeanoUITests"
@@ -53,6 +67,17 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "C39D58FCEA1773CA7917BC5A"
+               BuildableName = "PeanoTests.xctest"
+               BlueprintName = "PeanoTests"
+               ReferencedContainer = "container:Peano.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
          <TestableReference
             skipped = "NO"
             parallelizable = "NO">

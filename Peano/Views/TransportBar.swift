@@ -4,9 +4,9 @@ extension Desk {
         let label=s.counting>0 && s.target==nil ? "预备  \(s.counting)" : (s.prefs.hints && s.target != nil ? keyLabel(s.toPlay):s.state == .listen ? "试听中":"看谱弹奏")
         return HStack(spacing:compact ? 7:18) {
             VStack(alignment:.leading,spacing:4) {
-                Text("第 \(s.barIndex+1) / \(s.work.score.bars.count) 小节").font(.system(size:compact ? 12:14,weight:.medium)).monospacedDigit()
+                Text("第 \(s.barIndex+1) / \(s.work.score.bars.count) 小节").font(.system(size:compact ? 12:14,weight:.medium)).monospacedDigit().fixedSize().accessibilityIdentifier("position")
                 ProgressView(value:Double(s.focus ?? 0),total:Double(max(1,s.plan.steps.count)))
-                    .tint(.jade).frame(width:compact ? 73:114)
+                    .tint(.jade).frame(width:compact ? 73:114).progressViewStyle(.linear)
             }.foregroundStyle(Color.quiet)
             if !compact {Divider().frame(height:25)}
             HStack(spacing:compact ? 3:9) {

@@ -38,6 +38,9 @@ targets:
         SUPPORTS_MACCATALYST: NO
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: Peano/Info.plist
+      configs:
+        Debug:
+          "INFOPLIST_FILE[sdk=iphonesimulator*]": PeanoTests/SimulatorInfo.plist
     info:
       path: Peano/Info.plist
       properties:
@@ -87,6 +90,20 @@ targets:
             UTTypeTagSpecification:
               public.filename-extension: [mxl]
               public.mime-type: application/vnd.recordare.musicxml
+  PeanoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: PeanoTests
+        excludes: [SimulatorInfo.plist]
+    dependencies:
+      - target: Peano
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: studio.peano.practice.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Peano.app/Peano"
+        BUNDLE_LOADER: "$(TEST_HOST)"
   PeanoUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -105,10 +122,11 @@ schemes:
       targets:
         Peano: all
         PeanoUITests: [test]
+        PeanoTests: [test]
     run:
       config: Debug
     test:
       config: Debug
-      targets: [PeanoUITests]
+      targets: [PeanoTests, PeanoUITests]
     archive:
       config: Release

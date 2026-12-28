@@ -143,8 +143,10 @@ async function render() {
   const here=doc;
   try {
     const w=page.clientWidth,h=innerHeight;
-    const zoom=(w<490?.89:w<780?.96:1.04)*view.size;
-    const n=Math.max(1,Math.min(5,Math.floor((w/zoom+54)/210)));
+    const wide=w>760 && w/h>2.12 && h>=250;
+    const base=wide ? Math.min(1.08,Math.max(.72,h/401)) : w<490 ? .9 : w<780 ? .96 : 1.04;
+    const zoom=base*view.size;
+    const n=Math.max(1,Math.min(4,Math.floor((w/zoom+54)/210)));
     const xml=doc.xml.replace(/<print new-page="yes"\/>/g,'').replace(/<measure number="(\d+)"[^>]*>/g,(tag,i)=>+i>1 && (+i-1)%n===0 ? tag+'<print new-system="yes"/>':tag);
     const options={backend:'svg',autoResize:false,disableCursor:true,drawTitle:false,drawCredits:false,
       drawComposer:false,drawSubtitle:false,drawPartNames:false,drawPartAbbreviations:false,drawMeasureNumbers:false,

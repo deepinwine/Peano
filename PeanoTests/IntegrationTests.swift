@@ -1,0 +1,159 @@
+#if targetEnvironment(simulator)
+import XCTest
+import AVFoundation
+import CoreMIDI
+@testable import Peano
+
+@MainActor final class IntegrationTests:XCTestCase {
+    func studio() throws -> Studio {
+        let root=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString,isDirectory:true)
+        let shelf=Shelf(root:root)
+        let url=try XCTUnwrap(Bundle.main.url(forResource:"step",withExtension:"musicxml",subdirectory:"ScoreFiles"))
+        let data=try Data(contentsOf:url)
+        let parsed=try ScoreImport.read(data,name:"练习")
+        _=try shelf.create(parsed,origin:.builtIn,ext:"musicxml",original:data,hand:.right)
+        let s=Studio(shelf:shelf)
+        s.device=DeviceSettings()
+        s.applyDevice()
+        addTeardownBlock { @MainActor in
+            s.halt();s.sound.shutdown();s.midi.end()
+            try? FileManager.default.removeItem(at:root)
+        }
+        return s
+    }
+    func testPacedSessionAndPersistence() throws {
+        let s=try studio()
+        s.configure{$0.mode = .paced;$0.first=0;$0.last=1;$0.bpm=60}
+        s.start()
+        XCTAssertEqual(s.state,.practice)
+        XCTAssertEqual(s.counting,4)
+        XCTAssertNil(s.focus)
+        for (j,step) in s.plan.steps.enumerated() {
+            let cue=step.time-s.plan.lead(at:j)
+            let stamp=s.origin+cue+0.35
+            guard let k=step.keys.first else {XCTFail();return}
+            s.accept(.press(k,90),time:stamp,from:.midi)
+            s.accept(.press(k,90),time:stamp,from:.screen)
+            s.accept(.lift(k),time:stamp+0.09,from:.screen)
+        }
+        s.finish()
+        XCTAssertEqual(s.panel,.result)
+        let saved=try s.shelf.open(s.work.card.id)
+        let r=try XCTUnwrap(saved.history.first)
+        XCTAssertEqual(r.summary.matched,8)
+        XCTAssertEqual(r.summary.pitch,100)
+        XCTAssertEqual(r.summary.rhythm,100)
+        XCTAssertEqual(r.summary.extra,0)
+    }
+    func testHandoffAndInterruption() throws {
+        let s=try studio()
+        s.configure{$0.mode = .paced;$0.bpm=90}
+        s.start()
+        s.origin=HostClock.now-3
+        s.frame()
+        XCTAssertEqual(s.barIndex,1)
+        s.lost("断开")
+        XCTAssertEqual(s.state,.paused)
+        XCTAssertTrue(s.pressed.isEmpty)
+        s.start()
+        XCTAssertEqual(s.plan.preferences.first,1)
+        XCTAssertEqual(s.counting,4)
+        s.background()
+        XCTAssertFalse(s.sound.ready)
+        XCTAssertFalse(s.sound.listening)
+    }
+    func testWaitLoopAndTouchChord() throws {
+        let s=try studio()
+        s.configure{$0.hand = .both;$0.last=0;$0.loop=true}
+        let expected=s.plan.steps
+        for step in expected {
+            for k in step.keys.sorted() {
+                s.touch(k,down:true,when:HostClock.now)
+                s.touch(k,down:false,when:HostClock.now)
+            }
+        }
+        XCTAssertEqual(s.lap,1)
+        XCTAssertEqual(s.work.history.count,1)
+        XCTAssertEqual(s.latest?.summary.pitch,100)
+        XCTAssertEqual(s.toPlay,expected.first?.keys)
+        s.pause()
+        s.configure{$0.hand = .right;$0.loop=false}
+        s.accept(.press(60,70),time:HostClock.now,from:.screen)
+        s.accept(.lift(60),time:HostClock.now,from:.screen)
+        s.background()
+        try s.open(s.work.card.id)
+        XCTAssertEqual(s.target?.keys,[64])
+    }
+    func testSimulatorMIDIPipeline() async throws {
+        let s=try studio()
+        var client=MIDIClientRef(),endpoint=MIDIEndpointRef()
+        try check(MIDIClientCreateWithBlock("Peano simulated instrument" as CFString,&client,nil))
+        defer {MIDIClientDispose(client)}
+        try check(MIDISourceCreateWithProtocol(client,"Peano Test Piano" as CFString,._1_0,&endpoint))
+        // The iOS simulator's CoreMIDI server is isolated. The test
+        // endpoint must be visible to the app's source picker.
+        try await Task.sleep(for:.milliseconds(160))
+        s.midi.begin()
+        let chosen=try XCTUnwrap(s.midi.devices.first{$0.id==endpoint})
+        try s.midi.select(chosen)
+        s.choose(.midi)
+        s.configure{$0.hand = .both}
+        func send(_ words:[UInt32]) throws {
+            var list=MIDIEventList()
+            try withUnsafeMutablePointer(to:&list){p in
+                let first=MIDIEventListInit(p,._1_0)
+                _=MIDIEventListAdd(p,MemoryLayout<MIDIEventList>.size,first,mach_absolute_time(),words.count,words)
+                try check(MIDIReceivedEventList(endpoint,p))
+            }
+        }
+        try send([0x20903044,0x20B0407F,0x20803040,0x20903C64])
+        try await Task.sleep(for:.milliseconds(180))
+        XCTAssertEqual(s.state,.practice)
+        XCTAssertEqual(s.toPlay,[48])
+        XCTAssertTrue(s.midi.state.pedal)
+        try send([0x2090304F])
+        try await Task.sleep(for:.milliseconds(95))
+        XCTAssertEqual(s.focus,1)
+        try check(MIDIEndpointDispose(endpoint))
+        try await Task.sleep(for:.milliseconds(260))
+        s.midi.refresh()
+        XCTAssertNil(s.midi.selected)
+        XCTAssertTrue(s.pressed.isEmpty)
+        XCTAssertEqual(s.state,.paused)
+        XCTAssertFalse(s.sound.listening)
+        XCTAssertEqual(s.source,.midi)
+    }
+    private func check(_ status:OSStatus,at line:Int = #line)throws {
+        if status != noErr {throw Problem.message("Core MIDI status \(status) at \(line)")}
+    }
+    func testPlayerNodeTickSpacing() async throws {
+        let sound=Sound()
+        try sound.start()
+        defer{sound.stopObservingClicks();sound.shutdown()}
+        let meter=AudioMeter()
+        sound.observeClicks{ pcm,at in meter.ingest(pcm,at:at) }
+        let start=HostClock.now+0.38
+        for i in 0..<8 {sound.tick(start+Double(i)*0.333333333,strong:i%4==0)}
+        try await Task.sleep(for:.seconds(3.1))
+        let intervals=meter.intervals
+        XCTAssertEqual(intervals.count,7,"Tick intervals \(intervals)")
+        for i in intervals {XCTAssertEqual(i,1/3.0,accuracy:0.002)}
+    }
+}
+private final class AudioMeter:@unchecked Sendable {
+    private var hits=[Double]()
+    private let lock=NSLock()
+    var intervals:[Double] {
+        lock.lock();defer{lock.unlock()}
+        return zip(hits.dropFirst(),hits).map{$0-$1}
+    }
+    func ingest(_ buffer:AVAudioPCMBuffer,at time:AVAudioTime) {
+        guard let src=buffer.floatChannelData?[0] else {return}
+        lock.lock();defer{lock.unlock()}
+        for j in 0..<Int(buffer.frameLength) where abs(src[j])>0.035 {
+            let t=Double(time.sampleTime+Int64(j))/time.sampleRate
+            if t-(hits.last ?? -10)>0.10 {hits.append(t)}
+        }
+    }
+}
+#endif

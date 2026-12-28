@@ -126,8 +126,8 @@ struct Desk:View {
                 }
                 Spacer(minLength:0)
                 if low {
-                    Text(s.counting>0 ? "预备 \(s.counting)":keyLabel(s.toPlay))
-                        .font(.system(size:14,weight:.bold)).lineLimit(1).foregroundStyle(Color.jade)
+                    Text(s.counting>0 && s.target==nil ? "预备 \(s.counting)":s.prefs.hints ? keyLabel(s.toPlay):"看谱弹奏")
+                        .font(.system(size:14,weight:.bold)).lineLimit(1).foregroundStyle(Color.jade).accessibilityIdentifier("nextKeys")
                     MeterLights(index:s.beat,total:s.beats,lit:s.highlightBeat,compact:true)
                 }
                 if s.hasScore && !s.showSource {

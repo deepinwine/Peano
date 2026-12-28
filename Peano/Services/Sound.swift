@@ -180,6 +180,14 @@ final class MicWorker {
             v.stop();v.play();v.volume=self.keyLevel;self.free[j]=0
         }
     }
+    #if DEBUG && targetEnvironment(simulator)
+    // Tests can observe only generated metronome audio, never microphone input.
+    func observeClicks(_ handler:@escaping AVAudioNodeTapBlock) {
+        guard ready,!listening else {return}
+        clockPlayer.installTap(onBus:0,bufferSize:1024,format:nil,block:handler)
+    }
+    func stopObservingClicks() {clockPlayer.removeTap(onBus:0)}
+    #endif
     private func when(_ v:AVAudioPlayerNode,_ seconds:Double)->AVAudioTime? {
         guard seconds>HostClock.now+0.001 else {return nil}
         if let last=v.lastRenderTime,last.isHostTimeValid,let local=v.playerTime(forNodeTime:last) {

@@ -132,8 +132,15 @@ struct DeviceSettings:Codable,Equatable {
     @ObservationIgnored var launchOverride=false
 
     init(shelf:Shelf=Shelf()) {
+        #if DEBUG && targetEnvironment(simulator)
+        let testing=ProcessInfo.processInfo.arguments.contains("-uiFixtures")
+        let cache=FileManager.default.temporaryDirectory.appendingPathComponent("PeanoUITest-"+(ProcessInfo.processInfo.environment["PEANO_TEST_ID"] ?? UUID().uuidString))
+        self.shelf=testing ? Shelf(root:cache):shelf
+        #else
+        let testing=false
         self.shelf=shelf
-        if let data=UserDefaults.standard.data(forKey:"deskprefs"),let val=try? JSONDecoder().decode(DeviceSettings.self,from:data) {
+        #endif
+        if !testing,let data=UserDefaults.standard.data(forKey:"deskprefs"),let val=try? JSONDecoder().decode(DeviceSettings.self,from:data) {
             device=val
         }
         sound.observeRoutes()
@@ -143,8 +150,8 @@ struct DeviceSettings:Codable,Equatable {
         sound.micFrame={ [weak self] frame in self?.process(frame) }
         applyDevice()
         do {
-            cards=try shelf.list()
-            if cards.isEmpty && !UserDefaults.standard.bool(forKey:"demoInstalled") {
+            cards=try self.shelf.list()
+            if cards.isEmpty && (testing || !UserDefaults.standard.bool(forKey:"demoInstalled")) {
                 try loadExamples()
             }
             if let card=cards.first {try open(card.id)}
