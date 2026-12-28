@@ -179,7 +179,7 @@ struct Transport {
     let firstMeter: Meter
     let excluded: Set<Int>
 
-    init(_ score: Score, _ options: Preferences, audition: Bool = false) {
+    init(_ score: Score, _ options: Preferences, audition: Bool = false, startingTick:Int=0) {
         var p = options
         p.normalize(score.bars.count)
         preferences = p
@@ -208,6 +208,7 @@ struct Transport {
             }
             let groups = Dictionary(grouping: grouped[i] ?? [], by: \.offset)
             for tick in groups.keys.sorted() {
+                if i==p.first && tick<startingTick && !audition && p.mode == .wait {continue}
                 let keys = Set((groups[tick] ?? []).map(\.key))
                 all.append(.init(bar:i,offset:tick,time:t+Double(tick)*tickDur,keys:keys,pulse:rate))
             }

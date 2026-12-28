@@ -1,0 +1,613 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		08EE17280CE0948E0F53A5D8 /* ReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05CD651ED5643B1C6FB70E58 /* ReviewView.swift */; };
+		0C21B6D0E073A3D7651EA29C /* Keyboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A44B704C3D4E9DF5A956471 /* Keyboard.swift */; };
+		103BDB566C09674E50100F3B /* MIDILink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D126BC997F369E860E1F4B7 /* MIDILink.swift */; };
+		15B170F96AE807C22DCBC5B0 /* Sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12E9B614AA13668937AC5C8 /* Sound.swift */; };
+		1894114C28AAFE7AC7330352 /* PracticeRound.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99A17D40CE84631B6EF5DB6 /* PracticeRound.swift */; };
+		196899F52303621C7ED8EF0B /* ImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B4564E653DA4A5246252E1F /* ImportView.swift */; };
+		1CA2441FCA69E631D7620687 /* PickedFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15203AF82141C0E2449E641C /* PickedFile.swift */; };
+		2064135706422CEAC4A50B17 /* Listening.swift in Sources */ = {isa = PBXBuildFile; fileRef = 644A4AAF0D5F067AB0ABBE1F /* Listening.swift */; };
+		246041986449BE876752A0DA /* Editing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F7D59EBEC3A155A1EEBCA08 /* Editing.swift */; };
+		41B7FC80F669EE017AABE4BB /* ImportScore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DB2CEF9187FC9576568B4E4 /* ImportScore.swift */; };
+		4373015E61A98017618BD17C /* InputsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBB3983998B41FCF75E33CBD /* InputsView.swift */; };
+		4986F01F38896B226E7BC070 /* PianoInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 520898DA15F0B62AB0E544E0 /* PianoInput.swift */; };
+		4B206454A907BDC05BA70914 /* ScoreFiles in Resources */ = {isa = PBXBuildFile; fileRef = 723B5E580B3ED9D091D5EB08 /* ScoreFiles */; };
+		5B41813B43CBD74339409F28 /* OpticalReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D88ABB9C25DB0DE8FD690B3E /* OpticalReader.swift */; };
+		5F2E11EE30135E872DDE3881 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD8E0CBCBF908C788982B2A /* SettingsView.swift */; };
+		68E4A0E5468CBCB0C99E825F /* ScanCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0924E9E1FE5393347928AB6A /* ScanCache.swift */; };
+		73E59085F248AE5EF6538C80 /* PrintedPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6C79D32643DCD7405E702D9 /* PrintedPage.swift */; };
+		77BB33E4DFD7CA2A99BF30C8 /* SheetMusic.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB34D44B5B09EB2C707BE68A /* SheetMusic.swift */; };
+		806C2F79578AC0EF51418197 /* TonePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DE1031A0B7EE3A63D65471 /* TonePanel.swift */; };
+		841CE41653C9DF6D45D47A1F /* Noteheads.swift in Sources */ = {isa = PBXBuildFile; fileRef = D59222D5526E12719FEB6036 /* Noteheads.swift */; };
+		931C985848815A6DBBD59B0C /* TransportBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45AE92103913E16E1150BB16 /* TransportBar.swift */; };
+		960B7BE3B2B5FBCE6C8D5926 /* Style.swift in Sources */ = {isa = PBXBuildFile; fileRef = 142DD5B1571441997A9C2116 /* Style.swift */; };
+		A0D789F55AD74CEFA8399789 /* Studio.swift in Sources */ = {isa = PBXBuildFile; fileRef = C982EE8F485B14A68B36EF50 /* Studio.swift */; };
+		B37AE468D51B5C3D45B016C4 /* Player.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97FA85D828E9441EA864F6F8 /* Player.swift */; };
+		BF9BEEE91AA24A2A3BCD7284 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = E95A57C6218523EF2D682166 /* Library.swift */; };
+		C2382DB522064C7799E75C46 /* Panels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95377AE48E328FF354932AA4 /* Panels.swift */; };
+		C691E8AC7AF4451C304EDF77 /* Score.swift in Sources */ = {isa = PBXBuildFile; fileRef = B737921B4CE273F3D0CC417C /* Score.swift */; };
+		CAB6542E7B30BD927D09DAE1 /* WriteScore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D07E39F3284FF30AE085A43 /* WriteScore.swift */; };
+		CC057782B4677CC122E24286 /* PeanoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B745B617739B83C832F0CE2B /* PeanoApp.swift */; };
+		D63C23DDBB589F3581BE2491 /* OriginalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCE97FF34D80604B9C23B7FE /* OriginalView.swift */; };
+		DD161D5157CFCF80BFE9BD26 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9EB36A4396CE809081A19402 /* Assets.xcassets */; };
+		E026278085E039BA3E7CAEE0 /* Results.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9797394189D8187F4911B5A4 /* Results.swift */; };
+		F07EE4B939ED4F4CECB795CB /* Desk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47DA6A9131952F7FA40D7AE9 /* Desk.swift */; };
+		F377A8B3C32F0F451F5D20C1 /* Microphone.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE22B18C77EEFBC7159A126C /* Microphone.swift */; };
+		F75CF8CD5A42C79BF74E675C /* FileReading.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7392B8EEE6336A907487C0AD /* FileReading.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1C145E67F3A8D73BB019ABE7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B5676B557B70F049E0CA637C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 238CA36CD3E9F6F3F59B435B;
+			remoteInfo = Peano;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		05CD651ED5643B1C6FB70E58 /* ReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewView.swift; sourceTree = "<group>"; };
+		0924E9E1FE5393347928AB6A /* ScanCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanCache.swift; sourceTree = "<group>"; };
+		142DD5B1571441997A9C2116 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
+		15203AF82141C0E2449E641C /* PickedFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PickedFile.swift; sourceTree = "<group>"; };
+		2D126BC997F369E860E1F4B7 /* MIDILink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDILink.swift; sourceTree = "<group>"; };
+		3A8EEADAE02EA4D037E51A1F /* PeanoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PeanoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3AD8E0CBCBF908C788982B2A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		45AE92103913E16E1150BB16 /* TransportBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportBar.swift; sourceTree = "<group>"; };
+		47DA6A9131952F7FA40D7AE9 /* Desk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Desk.swift; sourceTree = "<group>"; };
+		4D07E39F3284FF30AE085A43 /* WriteScore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WriteScore.swift; sourceTree = "<group>"; };
+		4F7D59EBEC3A155A1EEBCA08 /* Editing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Editing.swift; sourceTree = "<group>"; };
+		520898DA15F0B62AB0E544E0 /* PianoInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PianoInput.swift; sourceTree = "<group>"; };
+		644A4AAF0D5F067AB0ABBE1F /* Listening.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Listening.swift; sourceTree = "<group>"; };
+		723B5E580B3ED9D091D5EB08 /* ScoreFiles */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ScoreFiles; path = Peano/ScoreFiles; sourceTree = SOURCE_ROOT; };
+		7392B8EEE6336A907487C0AD /* FileReading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileReading.swift; sourceTree = "<group>"; };
+		8A44B704C3D4E9DF5A956471 /* Keyboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keyboard.swift; sourceTree = "<group>"; };
+		8DB2CEF9187FC9576568B4E4 /* ImportScore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportScore.swift; sourceTree = "<group>"; };
+		95377AE48E328FF354932AA4 /* Panels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Panels.swift; sourceTree = "<group>"; };
+		9797394189D8187F4911B5A4 /* Results.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Results.swift; sourceTree = "<group>"; };
+		97FA85D828E9441EA864F6F8 /* Player.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Player.swift; sourceTree = "<group>"; };
+		9B4564E653DA4A5246252E1F /* ImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportView.swift; sourceTree = "<group>"; };
+		9EB36A4396CE809081A19402 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A6C79D32643DCD7405E702D9 /* PrintedPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrintedPage.swift; sourceTree = "<group>"; };
+		B12E9B614AA13668937AC5C8 /* Sound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sound.swift; sourceTree = "<group>"; };
+		B737921B4CE273F3D0CC417C /* Score.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Score.swift; sourceTree = "<group>"; };
+		B745B617739B83C832F0CE2B /* PeanoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeanoApp.swift; sourceTree = "<group>"; };
+		C982EE8F485B14A68B36EF50 /* Studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Studio.swift; sourceTree = "<group>"; };
+		CBB3983998B41FCF75E33CBD /* InputsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputsView.swift; sourceTree = "<group>"; };
+		CE22B18C77EEFBC7159A126C /* Microphone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Microphone.swift; sourceTree = "<group>"; };
+		D270F0803391FB68D9F5EC4B /* Peano.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Peano.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D59222D5526E12719FEB6036 /* Noteheads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Noteheads.swift; sourceTree = "<group>"; };
+		D88ABB9C25DB0DE8FD690B3E /* OpticalReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpticalReader.swift; sourceTree = "<group>"; };
+		DCE97FF34D80604B9C23B7FE /* OriginalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OriginalView.swift; sourceTree = "<group>"; };
+		E95A57C6218523EF2D682166 /* Library.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Library.swift; sourceTree = "<group>"; };
+		E99A17D40CE84631B6EF5DB6 /* PracticeRound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeRound.swift; sourceTree = "<group>"; };
+		EB34D44B5B09EB2C707BE68A /* SheetMusic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SheetMusic.swift; sourceTree = "<group>"; };
+		F7DE1031A0B7EE3A63D65471 /* TonePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TonePanel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		05B94E77C6B7011607FE4478 /* Peano */ = {
+			isa = PBXGroup;
+			children = (
+				9EB36A4396CE809081A19402 /* Assets.xcassets */,
+				723B5E580B3ED9D091D5EB08 /* ScoreFiles */,
+				AC756B77FAB4079F955DCED7 /* App */,
+				F13D321C1732DA68100ACE0E /* Import */,
+				210F2A7B9948619517601793 /* Practice */,
+				61C5B9D73FDE36DBB1D85077 /* Services */,
+				EBD6DFFCAD166357238E0546 /* Views */,
+			);
+			path = Peano;
+			sourceTree = "<group>";
+		};
+		210F2A7B9948619517601793 /* Practice */ = {
+			isa = PBXGroup;
+			children = (
+				CBB3983998B41FCF75E33CBD /* InputsView.swift */,
+				644A4AAF0D5F067AB0ABBE1F /* Listening.swift */,
+				97FA85D828E9441EA864F6F8 /* Player.swift */,
+				9797394189D8187F4911B5A4 /* Results.swift */,
+				3AD8E0CBCBF908C788982B2A /* SettingsView.swift */,
+			);
+			path = Practice;
+			sourceTree = "<group>";
+		};
+		2597B328BE822D24C2ACD869 = {
+			isa = PBXGroup;
+			children = (
+				05B94E77C6B7011607FE4478 /* Peano */,
+				C57AD3CA5BD7057EF28EFE8C /* PeanoCore */,
+				4E57A5DD6A6082C36CA7BB3F /* PeanoUITests */,
+				41BFE176B4DF5BA152DFE938 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		41BFE176B4DF5BA152DFE938 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D270F0803391FB68D9F5EC4B /* Peano.app */,
+				3A8EEADAE02EA4D037E51A1F /* PeanoUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4E57A5DD6A6082C36CA7BB3F /* PeanoUITests */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = PeanoUITests;
+			sourceTree = "<group>";
+		};
+		5A23AB5B9A9589CA594B2675 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				872FCC62A136D1E780DDE9F6 /* PeanoCore */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		61C5B9D73FDE36DBB1D85077 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				2D126BC997F369E860E1F4B7 /* MIDILink.swift */,
+				B12E9B614AA13668937AC5C8 /* Sound.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		872FCC62A136D1E780DDE9F6 /* PeanoCore */ = {
+			isa = PBXGroup;
+			children = (
+				4F7D59EBEC3A155A1EEBCA08 /* Editing.swift */,
+				8DB2CEF9187FC9576568B4E4 /* ImportScore.swift */,
+				E95A57C6218523EF2D682166 /* Library.swift */,
+				CE22B18C77EEFBC7159A126C /* Microphone.swift */,
+				D59222D5526E12719FEB6036 /* Noteheads.swift */,
+				D88ABB9C25DB0DE8FD690B3E /* OpticalReader.swift */,
+				520898DA15F0B62AB0E544E0 /* PianoInput.swift */,
+				E99A17D40CE84631B6EF5DB6 /* PracticeRound.swift */,
+				A6C79D32643DCD7405E702D9 /* PrintedPage.swift */,
+				B737921B4CE273F3D0CC417C /* Score.swift */,
+				4D07E39F3284FF30AE085A43 /* WriteScore.swift */,
+			);
+			path = PeanoCore;
+			sourceTree = "<group>";
+		};
+		AC756B77FAB4079F955DCED7 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B745B617739B83C832F0CE2B /* PeanoApp.swift */,
+				C982EE8F485B14A68B36EF50 /* Studio.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		C57AD3CA5BD7057EF28EFE8C /* PeanoCore */ = {
+			isa = PBXGroup;
+			children = (
+				5A23AB5B9A9589CA594B2675 /* Sources */,
+			);
+			path = PeanoCore;
+			sourceTree = "<group>";
+		};
+		EBD6DFFCAD166357238E0546 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				47DA6A9131952F7FA40D7AE9 /* Desk.swift */,
+				8A44B704C3D4E9DF5A956471 /* Keyboard.swift */,
+				95377AE48E328FF354932AA4 /* Panels.swift */,
+				EB34D44B5B09EB2C707BE68A /* SheetMusic.swift */,
+				142DD5B1571441997A9C2116 /* Style.swift */,
+				45AE92103913E16E1150BB16 /* TransportBar.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		F13D321C1732DA68100ACE0E /* Import */ = {
+			isa = PBXGroup;
+			children = (
+				7392B8EEE6336A907487C0AD /* FileReading.swift */,
+				9B4564E653DA4A5246252E1F /* ImportView.swift */,
+				DCE97FF34D80604B9C23B7FE /* OriginalView.swift */,
+				15203AF82141C0E2449E641C /* PickedFile.swift */,
+				05CD651ED5643B1C6FB70E58 /* ReviewView.swift */,
+				0924E9E1FE5393347928AB6A /* ScanCache.swift */,
+				F7DE1031A0B7EE3A63D65471 /* TonePanel.swift */,
+			);
+			path = Import;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1D1EEC93366BB8EC6E843032 /* PeanoUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1BB2F59B94B80FCFE890B2F /* Build configuration list for PBXNativeTarget "PeanoUITests" */;
+			buildPhases = (
+				F5E74F983F232F2E816A748A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4A664DF96330180DFE3FD838 /* PBXTargetDependency */,
+			);
+			name = PeanoUITests;
+			packageProductDependencies = (
+			);
+			productName = PeanoUITests;
+			productReference = 3A8EEADAE02EA4D037E51A1F /* PeanoUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		238CA36CD3E9F6F3F59B435B /* Peano */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3F96BC2A77C366D51D763439 /* Build configuration list for PBXNativeTarget "Peano" */;
+			buildPhases = (
+				F5B754454F7964B4FE07FECD /* Sources */,
+				8A19DA36FF8CD110E1B7D189 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Peano;
+			packageProductDependencies = (
+			);
+			productName = Peano;
+			productReference = D270F0803391FB68D9F5EC4B /* Peano.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B5676B557B70F049E0CA637C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					1D1EEC93366BB8EC6E843032 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 238CA36CD3E9F6F3F59B435B;
+					};
+					238CA36CD3E9F6F3F59B435B = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 916E6155B933531BD987FDFE /* Build configuration list for PBXProject "Peano" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = 2597B328BE822D24C2ACD869;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				238CA36CD3E9F6F3F59B435B /* Peano */,
+				1D1EEC93366BB8EC6E843032 /* PeanoUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8A19DA36FF8CD110E1B7D189 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DD161D5157CFCF80BFE9BD26 /* Assets.xcassets in Resources */,
+				4B206454A907BDC05BA70914 /* ScoreFiles in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F5B754454F7964B4FE07FECD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F07EE4B939ED4F4CECB795CB /* Desk.swift in Sources */,
+				246041986449BE876752A0DA /* Editing.swift in Sources */,
+				F75CF8CD5A42C79BF74E675C /* FileReading.swift in Sources */,
+				41B7FC80F669EE017AABE4BB /* ImportScore.swift in Sources */,
+				196899F52303621C7ED8EF0B /* ImportView.swift in Sources */,
+				4373015E61A98017618BD17C /* InputsView.swift in Sources */,
+				0C21B6D0E073A3D7651EA29C /* Keyboard.swift in Sources */,
+				BF9BEEE91AA24A2A3BCD7284 /* Library.swift in Sources */,
+				2064135706422CEAC4A50B17 /* Listening.swift in Sources */,
+				103BDB566C09674E50100F3B /* MIDILink.swift in Sources */,
+				F377A8B3C32F0F451F5D20C1 /* Microphone.swift in Sources */,
+				841CE41653C9DF6D45D47A1F /* Noteheads.swift in Sources */,
+				5B41813B43CBD74339409F28 /* OpticalReader.swift in Sources */,
+				D63C23DDBB589F3581BE2491 /* OriginalView.swift in Sources */,
+				C2382DB522064C7799E75C46 /* Panels.swift in Sources */,
+				CC057782B4677CC122E24286 /* PeanoApp.swift in Sources */,
+				4986F01F38896B226E7BC070 /* PianoInput.swift in Sources */,
+				1CA2441FCA69E631D7620687 /* PickedFile.swift in Sources */,
+				B37AE468D51B5C3D45B016C4 /* Player.swift in Sources */,
+				1894114C28AAFE7AC7330352 /* PracticeRound.swift in Sources */,
+				73E59085F248AE5EF6538C80 /* PrintedPage.swift in Sources */,
+				E026278085E039BA3E7CAEE0 /* Results.swift in Sources */,
+				08EE17280CE0948E0F53A5D8 /* ReviewView.swift in Sources */,
+				68E4A0E5468CBCB0C99E825F /* ScanCache.swift in Sources */,
+				C691E8AC7AF4451C304EDF77 /* Score.swift in Sources */,
+				5F2E11EE30135E872DDE3881 /* SettingsView.swift in Sources */,
+				77BB33E4DFD7CA2A99BF30C8 /* SheetMusic.swift in Sources */,
+				15B170F96AE807C22DCBC5B0 /* Sound.swift in Sources */,
+				A0D789F55AD74CEFA8399789 /* Studio.swift in Sources */,
+				960B7BE3B2B5FBCE6C8D5926 /* Style.swift in Sources */,
+				806C2F79578AC0EF51418197 /* TonePanel.swift in Sources */,
+				931C985848815A6DBBD59B0C /* TransportBar.swift in Sources */,
+				CAB6542E7B30BD927D09DAE1 /* WriteScore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F5E74F983F232F2E816A748A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4A664DF96330180DFE3FD838 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 238CA36CD3E9F6F3F59B435B /* Peano */;
+			targetProxy = 1C145E67F3A8D73BB019ABE7 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2CB658C33EF9B8791EDB2D67 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Peano/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = studio.peano.practice;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		79A73CAC3B61B900902A676E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Peano/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = studio.peano.practice;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		8CAEE9BBF61D1136DEEB5CDB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = studio.peano.practice.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Peano;
+			};
+			name = Release;
+		};
+		8D64BFE7C6C3CFA1BBA20735 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = studio.peano.practice.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Peano;
+			};
+			name = Debug;
+		};
+		9FD2EA43B0A9418BC83482CD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		FEC997424F202508CE9C8E02 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3F96BC2A77C366D51D763439 /* Build configuration list for PBXNativeTarget "Peano" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2CB658C33EF9B8791EDB2D67 /* Debug */,
+				79A73CAC3B61B900902A676E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		916E6155B933531BD987FDFE /* Build configuration list for PBXProject "Peano" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FEC997424F202508CE9C8E02 /* Debug */,
+				9FD2EA43B0A9418BC83482CD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B1BB2F59B94B80FCFE890B2F /* Build configuration list for PBXNativeTarget "PeanoUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8D64BFE7C6C3CFA1BBA20735 /* Debug */,
+				8CAEE9BBF61D1136DEEB5CDB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B5676B557B70F049E0CA637C /* Project object */;
+}

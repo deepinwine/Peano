@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' file:; style-src 'unsafe-inline';img-src data:;font-src data:">
+<title>练习谱</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{padding:0;margin:0;font:13px -apple-system,sans-serif;color:#36564d;background:transparent;touch-action:pan-y}
+#page{position:relative;width:100%;overflow:hidden}
+#paper{position:relative;z-index:2;overflow:visible}
+#shades,#front{position:absolute;inset:0;pointer-events:none}
+#shades{z-index:1}
+#front{z-index:3}
+.shade,.label,.barline,.pulse,.caret,.cursor,.spot{position:absolute}
+.shade{border-radius:9px}
+.shade.active{background:#edf7f2}
+.shade.hidden{background:repeating-linear-gradient(140deg,#faf6ec,#faf6ec 6px,#f8f3e8 6px,#f8f3e8 7px)}
+.shade.range{background:#def2e9}
+.shade.faded{background:#f9f9f8}
+.label{color:#84938f;font-weight:500; font-size:11px;font-variant-numeric:tabular-nums; border-radius:6px; min-width:20px; padding:1px 4px;text-align:center;line-height:15px}
+.label.active{background:#14685b;color:white;font-weight:600}
+.label.hidden{color:#985417;background:#fff1db}
+.cursor{width:23px;border-radius:6px;transform:translateX(-50%);background:rgba(18,143,115,.16);border-left:2px solid #158974;pointer-events:none}
+.spot{height:7px;width:7px;border-radius:10px;transform:translate(-50%,-50%);background:#16836f}
+#message{position:fixed;left:25px;right:25px;top:43%;text-align:center;line-height:1.65;color:#687e78}
+</style>
+<script src="opensheetmusicdisplay.min.js" defer></script>
+<script src="Score.js" defer></script>
+</head>
+<body>
+<div id="page"><div id="shades"></div><div id="paper"></div><div id="front"></div></div>
+<div id="message">正在排版…</div>
+</body>
+</html>
