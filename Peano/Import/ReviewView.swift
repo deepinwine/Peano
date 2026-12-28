@@ -25,6 +25,7 @@ struct ReviewEditor:View {
     @State private var editTone=false
     @State private var exportScore:ExportedScore?
     @State private var engraving=""
+    @State private var renderedGroups:Int?
     @State private var refresh=0
     @State private var grid=ppq/4
     init(start:Score,position:Int) {
@@ -83,6 +84,7 @@ struct ReviewEditor:View {
         }
         .onChange(of:edit.serial){_,_ in
             if s.state == .check {s.halt()}
+            renderedGroups=nil
             engraving=edit.score.musicXML();refresh+=1
         }
         .fileExporter(isPresented:$export,document:exportScore,contentType:ExportedScore.readableContentTypes[0],defaultFilename:edit.score.name) {result in
@@ -111,6 +113,8 @@ struct ReviewEditor:View {
             VStack(alignment:.leading,spacing:4) {
                 Text(title).font(wide ? .title3.bold():.headline).lineLimit(1)
                 Text("已确认 \(edit.verified) / \(edit.score.bars.count) 小节").font(.caption).foregroundStyle(Color.quiet)
+                    .accessibilityValue(renderedGroups.map{"\($0) 组音符"} ?? "正在排版")
+                    .accessibilityIdentifier("reviewStatus")
             }
             Spacer()
             if s.work.card.origin.scan {
@@ -129,7 +133,7 @@ struct ReviewEditor:View {
                    focus:MusicFocus(bar:edit.cursor,tick:edit.selected?.at ?? -1,hand:.both,first:0,last:edit.score.bars.count-1,
                                     marks:[:],size:0.97,token:edit.cursor),select:{bar,tick in
             edit.select(bar,tick:tick)
-        }).padding(.horizontal,3).clipShape(RoundedRectangle(cornerRadius:12)).surface(radius:12)
+        },onReady:{renderedGroups=$0}).padding(.horizontal,3).clipShape(RoundedRectangle(cornerRadius:12)).surface(radius:12)
     }
     var bars:some View {
         HStack(spacing:6) {

@@ -38,6 +38,7 @@ struct DeviceSettings:Codable,Equatable {
 
 @MainActor @Observable final class Studio {
     let shelf:Shelf
+    let defaults:UserDefaults?
     let sound=Sound()
     let midi=MIDILink()
     var device=DeviceSettings()
@@ -74,17 +75,13 @@ struct DeviceSettings:Codable,Equatable {
     var micLevel=0.0
     var micPitch:Pitch?
     var measuringNoise=false
-    var micConfidence=false
     var lagSamples=[Int]()
     var lastInputKey:Int?
-    var lastInputStamp=0.0
     var micFailed=false
     var checkingBar:Int?
-    var flags=[String]()
     var starting=false
     @ObservationIgnored var runGeneration=0
     var inputError:String?
-    var overlayInput=false
     var clockMeter:Meter {
         if panel == .metronome || panel == .calibration {return panel == .calibration ? Meter():device.looseMeter}
         return work.score.bars.indices.contains(barIndex) ? work.score.bars[barIndex].meter:device.looseMeter
@@ -134,21 +131,20 @@ struct DeviceSettings:Codable,Equatable {
     @ObservationIgnored var calibrationLast = -50
     @ObservationIgnored var calibrationBase=0.0
     @ObservationIgnored var checkPlan:Transport?
-    @ObservationIgnored var lastPracticeIndex=0
-    @ObservationIgnored var pendingOpen:URL?
+    @ObservationIgnored var previewReturn:(focus:Int?,bar:Int)?
     @ObservationIgnored var micAccess=0
-    @ObservationIgnored var launchOverride=false
 
-    init(shelf:Shelf=Shelf()) {
+    init(shelf:Shelf?=nil) {
         #if DEBUG && targetEnvironment(simulator)
         let testing=ProcessInfo.processInfo.arguments.contains("-uiFixtures")
         let cache=FileManager.default.temporaryDirectory.appendingPathComponent("PeanoUITest-"+(ProcessInfo.processInfo.environment["PEANO_TEST_ID"] ?? UUID().uuidString))
-        self.shelf=testing ? Shelf(root:cache):shelf
+        self.shelf=testing ? Shelf(root:cache):(shelf ?? Shelf())
         #else
         let testing=false
-        self.shelf=shelf
+        self.shelf=shelf ?? Shelf()
         #endif
-        if !testing,let data=UserDefaults.standard.data(forKey:"deskprefs"),let val=try? JSONDecoder().decode(DeviceSettings.self,from:data) {
+        defaults=(testing || shelf != nil) ? nil:UserDefaults.standard
+        if let data=defaults?.data(forKey:"deskprefs"),let val=try? JSONDecoder().decode(DeviceSettings.self,from:data) {
             device=val
         }
         sound.observeRoutes()
@@ -159,7 +155,7 @@ struct DeviceSettings:Codable,Equatable {
         applyDevice()
         do {
             cards=try self.shelf.list()
-            if cards.isEmpty && (testing || !UserDefaults.standard.bool(forKey:"demoInstalled")) {
+            if cards.isEmpty && defaults?.bool(forKey:"demoInstalled") != true {
                 try loadExamples()
             }
             if let card=cards.first {try open(card.id)}
@@ -171,7 +167,7 @@ struct DeviceSettings:Codable,Equatable {
             midi.configure(channel:device.midiChannel,transpose:device.transpose)
             pressed.removeAll()
         }
-        if let data=try? JSONEncoder().encode(device) {UserDefaults.standard.set(data,forKey:"deskprefs")}
+        if let data=try? JSONEncoder().encode(device) {defaults?.set(data,forKey:"deskprefs")}
     }
     func loadExamples() throws {
         let names=[("voices","旋律与伴奏"),("mix","和弦与切分"),("step","双手入门练习")]
@@ -185,7 +181,7 @@ struct DeviceSettings:Codable,Equatable {
             score.name=name;score.tempo=60
             _=try shelf.create(score,origin:.builtIn,ext:"musicxml",original:data,hand:key=="step" ? .right:.both)
         }
-        UserDefaults.standard.set(true,forKey:"demoInstalled")
+        defaults?.set(true,forKey:"demoInstalled")
         cards=try shelf.list()
     }
     func open(_ id:UUID) throws {
@@ -248,6 +244,7 @@ struct DeviceSettings:Codable,Equatable {
         panel=p
     }
     func choose(_ source:Source) {
+        if source == .midi,let id=midi.selected?.uid {defaults?.set(Int(id),forKey:"lastMIDI")}
         if self.source != source {
             halt()
             if self.source == .mic {sound.shutdown();micPitch=nil}

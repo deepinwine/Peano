@@ -4,6 +4,7 @@ import UIKit
 extension Studio {
     func prepare(start:Int?=nil,offset:Int=0) {
         halt()
+        state = .ready
         var p=prefs
         if let start { p.first=min(max(p.first,start),p.last) }
         plan=Transport(work.score,p,startingTick:offset)
@@ -73,6 +74,7 @@ extension Studio {
         p.countIn=false
         checkPlan=Transport(work.score,p,audition:!work.score.allPlayable)
         guard checkPlan?.steps.isEmpty==false else {hint="该段没有可试听的音符";return}
+        previewReturn=(focus,barIndex)
         startRun(.listen)
     }
     func check(_ score:Score,bar:Int) {
@@ -144,7 +146,11 @@ extension Studio {
         timer?.invalidate();timer=nil
         if state == .practice { activeSeconds+=max(0,HostClock.now-runStart) }
         if state == .check {checkingBar=nil}
-        state = .ready
+        if let earlier=previewReturn {
+            focus=earlier.focus;barIndex=earlier.bar
+            previewReturn=nil;scrollToken+=1
+        }
+        state = (state == .clock || state == .listen) && round != nil ? .paused:.ready
         counting=0;beat = -1;highlightBeat=false
         pressed.removeAll();collected.removeAll();badKey=nil
         round?.releaseAll();sound.flush();checkPlan=nil
@@ -236,16 +242,7 @@ extension Studio {
                     }
                 }
             }
-            if t>=timeline.length+0.06 {
-                let audition=state == .listen
-                halt()
-                if audition {
-                    focus=round?.next ?? (plan.steps.isEmpty ? nil:0)
-                    barIndex=target?.bar ?? prefs.first
-                    if round != nil {state = .paused}
-                    scrollToken+=1
-                }
-            }
+            if t>=timeline.length+0.06 {halt()}
             return
         }
         if let index=timeline.cue(at:t),index != focus {

@@ -19,10 +19,12 @@ final class MicWorker {
         let start=time.isHostTimeValid ? HostClock.seconds(time.hostTime) : HostClock.now-Double(data.count)/rate
         queue.async { [self] in
             defer {slots.signal()}
+            // Balance the windows across each input buffer. Dropping the short
+            // tail of a 4096-frame buffer can shift pitch on 48 kHz hardware.
             let block=max(128,Int(rate*0.012))
-            for from in stride(from:0,to:data.count,by:block) {
-                let to=min(from+block,data.count)
-                guard to-from>=block/3 else {break}
+            let count=max(1,Int((Double(data.count)/Double(block)).rounded()))
+            for index in 0..<count {
+                let from=index*data.count/count, to=(index+1)*data.count/count
                 let frame=detector.process(Array(data[from..<to]),rate:rate,start:start+Double(from)/rate)
                 callback(frame)
             }

@@ -36,9 +36,10 @@ struct Revision {
         noteID=ordered.first(where:{$0.at==tick})?.id ?? ordered.first?.id
     }
     mutating func focus(_ id:UUID) {if current.tones.contains(where:{$0.id==id}) {noteID=id}}
-    mutating func stash() {
+    mutating func stash(engravingChanged:Bool=true) {
         if changes.count>=80 { changes.removeFirst() }
-        changes.append(Snapshot(score:score,bar:cursor,note:noteID));serial+=1
+        changes.append(Snapshot(score:score,bar:cursor,note:noteID))
+        if engravingChanged {serial+=1}
     }
     mutating func undo() {
         guard let old=changes.popLast() else {return}
@@ -87,7 +88,7 @@ struct Revision {
     }
     mutating func approve(_ state:Bool,advance:Bool=true) {
         if state && blocking != nil {return}
-        stash()
+        stash(engravingChanged:false)
         score.bars[cursor].verified=state
         score.bars[cursor].excluded = !state
         if advance {
@@ -98,7 +99,7 @@ struct Revision {
         }
     }
     mutating func approveRemaining() {
-        stash()
+        stash(engravingChanged:false)
         for i in score.bars.indices where !score.bars[i].excluded && Self.blocker(score.bars[i])==nil {score.bars[i].verified=true}
         if let i=score.bars.firstIndex(where:{!$0.playable && !$0.excluded}) {select(i)}
     }

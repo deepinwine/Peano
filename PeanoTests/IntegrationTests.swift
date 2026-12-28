@@ -77,6 +77,31 @@ import CoreMIDI
         s.check(score,bar:1)
         XCTAssertEqual(s.checkPlan?.steps.map(\.bar),[1,1,1,1])
     }
+    func testAuditionAndClockRestorePausedPractice() async throws {
+        let s=try studio()
+        try await s.sound.start()
+        s.choose(.screen)
+        s.accept(.press(60,90),time:HostClock.now,from:.screen)
+        s.accept(.lift(60),time:HostClock.now,from:.screen)
+        XCTAssertEqual(s.focus,1)
+        s.listen()
+        XCTAssertEqual(s.state,.listen)
+        s.origin=HostClock.now-5.1
+        s.frame()
+        XCTAssertEqual(s.barIndex,1)
+        s.pause()
+        XCTAssertEqual(s.state,.paused)
+        XCTAssertEqual(s.focus,1)
+        XCTAssertEqual(s.barIndex,0)
+        s.panel = .metronome
+        s.startClock()
+        s.halt();s.panel=nil
+        XCTAssertEqual(s.state,.paused)
+        s.start()
+        s.accept(.press(64,90),time:HostClock.now,from:.screen)
+        XCTAssertEqual(s.focus,2)
+        XCTAssertEqual(s.round?.grades[0].offsets[60],0)
+    }
     func testHandoffAndInterruption() async throws {
         let s=try studio()
         try await s.sound.start()
@@ -183,6 +208,71 @@ import CoreMIDI
         let values=result.rows.flatMap{$0.offsets.values}
         print("Eight visual cues with 350ms response, signed offsets (ms)",values)
         XCTAssertTrue(values.allSatisfy{(30...190).contains($0)})
+    }
+    func testMicrophonePacketScoring() async throws {
+        let s=try studio()
+        s.configure{$0.first=0;$0.last=0;$0.mode = .paced;$0.bpm=120}
+        for rate in [44100.0,48000.0] {
+            let format=try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate:rate,channels:1))
+            var result=PracticeRound(s.plan,source:.mic)
+            let base=HostClock.now
+            var releases=0
+            let worker=MicWorker(reference:440,gate:0.005) {frame in
+                DispatchQueue.main.async {
+                    for a in frame.actions {
+                        switch a {
+                        case .press(let k,_):result.down(k,at:frame.start-base)
+                        case .lift(let k):result.release(k);releases+=1
+                        default:break
+                        }
+                    }
+                }
+            }
+            let size=4096
+            for (j,step) in s.plan.steps.enumerated() {
+                let key=try XCTUnwrap(step.keys.first)
+                let hz=440*pow(2,Double(key-69)/12)
+                for piece in 0..<4 {
+                    let pcm=try XCTUnwrap(AVAudioPCMBuffer(pcmFormat:format,frameCapacity:AVAudioFrameCount(size)))
+                    pcm.frameLength=AVAudioFrameCount(size)
+                    let samples=try XCTUnwrap(pcm.floatChannelData?[0])
+                    for index in 0..<size {
+                        let phase=2*Double.pi*hz*Double(piece*size+index)/rate
+                        samples[index]=piece==3 ? 0:Float(0.3*sin(phase)+0.08*sin(2*phase))
+                    }
+                    let time=base+step.time+Double(piece*size)/rate
+                    worker.enqueue(pcm,time:AVAudioTime(hostTime:HostClock.raw(time)))
+                }
+                let deadline=HostClock.now+2
+                while releases<=j && HostClock.now<deadline {try await Task.sleep(for:.milliseconds(5))}
+                XCTAssertEqual(releases,j+1)
+            }
+            let summary=Summary(result.grades)
+            XCTAssertEqual(summary.matched,4)
+            XCTAssertEqual(summary.pitch,100)
+            XCTAssertEqual(summary.rhythm,100)
+            XCTAssertTrue(result.grades.flatMap{$0.offsets.values}.allSatisfy{abs($0)<12})
+        }
+    }
+    func testCalibrationUsesMedianAndSeparateInputs() async throws {
+        let s=try studio()
+        try await s.sound.start()
+        s.panel = .calibration
+        s.startClock(calibrate:true)
+        let offsets=[78,91,101,86,-210,89,97,300]
+        for (i,ms) in offsets.enumerated() {
+            let stamp=s.calibrationBase+Double(i)+Double(ms)/1000
+            s.accept(.press(60,90),time:stamp,from:.screen)
+            s.accept(.press(64,90),time:stamp+0.02,from:.screen)
+        }
+        XCTAssertEqual(s.state,.ready)
+        XCTAssertEqual(s.lagSamples,offsets)
+        XCTAssertEqual(s.measuredDelay,90)
+        s.saveLatency()
+        XCTAssertEqual(s.device.touchDelay,90)
+        XCTAssertEqual(s.device.midiDelay,0)
+        XCTAssertEqual(s.device.micDelay,0)
+        s.device.touchDelay=0;s.applyDevice()
     }
     func testPlayerNodeTickSpacing() async throws {
         let sound=Sound()

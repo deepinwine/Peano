@@ -44,8 +44,8 @@ struct ImportView:View {
             failure=""
         }
         .onDisappear{cancel()}
-        .confirmationDialog("替换识别结果？",isPresented:$replacement,titleVisibility:.visible){
-            Button("重新识别并替换",role:.destructive){if let file=s.importFile {run(file)}}
+        .alert("替换识别结果？",isPresented:$replacement){
+            Button(s.importFile?.origin == .xml ? "关联并替换":"重新识别并替换",role:.destructive){if let file=s.importFile {run(file)}}
             Button("取消",role:.cancel){}
         }message:{Text("原稿会保留。已有校谱修改和这首曲子的练习记录会清除。")}
     }

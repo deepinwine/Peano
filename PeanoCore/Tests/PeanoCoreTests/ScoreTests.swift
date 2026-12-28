@@ -59,6 +59,31 @@ final class ScoreTests:XCTestCase {
         XCTAssertEqual(t.steps.first?.time,1)
         XCTAssertEqual(t.length,2)
     }
+    func testReviewDoesNotRebuildUnchangedNotation() throws {
+        var edit=Revision(score:try sample("step",ext:"mxl"))
+        edit.approve(true)
+        XCTAssertEqual(edit.serial,0)
+        XCTAssertEqual(edit.verified,1)
+        edit.approve(false)
+        edit.approveRemaining()
+        XCTAssertEqual(edit.verified,7)
+        XCTAssertEqual(edit.serial,0)
+        edit.undo()
+        XCTAssertEqual(edit.verified,1)
+        edit.select(0)
+        edit.update{$0.key+=1}
+        XCTAssertEqual(edit.verified,0)
+        XCTAssertEqual(edit.serial,2)
+    }
+    func testOutOfRangeMusicXMLNeedsCorrection() throws {
+        var s=try sample()
+        s.bars[0].tones[0].key=115
+        s.bars[0].tones[0].spelling=nil
+        let parsed=try ScoreImport.read(Data(s.musicXML().utf8),name:"range")
+        XCTAssertFalse(parsed.bars[0].playable)
+        XCTAssertTrue(parsed.bars[1].playable)
+        XCTAssertNotNil(Revision.blocker(parsed.bars[0]))
+    }
     func testUnreadable() throws {
         for d in [Data(),Data([80,75,3]),Data("<!ENTITY bad><part/>".utf8),Data(try fixture("mix.mxl").prefix(128))] {
             XCTAssertThrowsError(try ScoreImport.read(d,name:"X"))

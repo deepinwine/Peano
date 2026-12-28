@@ -162,7 +162,13 @@ struct Desk:View {
                             .accessibilityIdentifier("scoreMenu").popover(isPresented:$zoom){zoomControl(s)}
                     }
                 } else {
-                    Button("重新识别"){s.rescan()}
+                    if s.hasScore {
+                        Menu {
+                            Button("用原稿重新识别",systemImage:"doc.viewfinder"){s.rescan()}
+                            Button("关联 MusicXML 或 MXL",systemImage:"link"){s.associate()}
+                        }label:{Label("转谱",systemImage:"doc.badge.gearshape")}
+                        .accessibilityIdentifier("sourceOptions")
+                    } else {Button("重新识别"){s.rescan()}}
                     Button(s.hasScore ? "回到练习":"关联乐谱"){if s.hasScore {s.viewSource(false)}else {s.associate()}}
                         .buttonStyle(DeskButton(selected:true,small:true))
                 }

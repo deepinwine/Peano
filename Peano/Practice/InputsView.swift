@@ -64,7 +64,7 @@ struct InputsView:View {
                             Text(d.name)
                             Spacer()
                             if s.midi.selected==d {Image(systemName:"checkmark.circle.fill")}
-                            else if Int(d.uid) != 0 && Int(d.uid)==UserDefaults.standard.integer(forKey:"lastMIDI") {
+                            else if Int(d.uid) != 0 && Int(d.uid)==s.defaults?.integer(forKey:"lastMIDI") {
                                 Text("上次使用").font(.caption).foregroundStyle(Color.quiet)
                             }
                         }.contentShape(Rectangle())

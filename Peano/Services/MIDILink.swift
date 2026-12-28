@@ -73,7 +73,6 @@ struct Instrument:Identifiable,Equatable {
         }
         selected=d
         message=nil
-        UserDefaults.standard.set(Int(d.uid),forKey:"lastMIDI")
     }
     func configure(channel:Int,transpose:Int) {
         state.reset()

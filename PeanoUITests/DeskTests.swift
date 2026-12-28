@@ -55,6 +55,8 @@ import XCTest
     func testPDFImportAndModify() {
         tap("import");tap("fixture-step.pdf");tap("scanStart")
         XCTAssertTrue(element("approveBar").waitForExistence(timeout:16))
+        let engraved=XCTNSPredicateExpectation(predicate:NSPredicate(format:"value CONTAINS %@ AND value != %@","组音符","0 组音符"),object:element("reviewStatus"))
+        XCTAssertEqual(XCTWaiter.wait(for:[engraved],timeout:10),.completed)
         save("review");tap("editKey60");tap("semitoneUp");tap("doneNote");tap("approveBar");tap("saveRevision")
         expectHint("C♯4")
         save("corrected")
@@ -77,6 +79,19 @@ import XCTest
         XCTAssertTrue(element("approveBar").waitForExistence(timeout:9))
         tap("approveBar");tap("saveRevision");expectHint("C4")
     }
+    func testReplacementCancelAndReopen() {
+        tap("import");tap("fixture-step.pdf");tap("scanStart")
+        XCTAssertTrue(element("approveBar").waitForExistence(timeout:16))
+        tap("editKey60");tap("semitoneUp");tap("doneNote");tap("approveBar");tap("saveRevision")
+        expectHint("C♯4")
+        if element("scoreMenu").exists {tap("scoreMenu");tap("查看原稿")}
+        else {tap("原稿")}
+        tap("sourceOptions");tap("关联 MusicXML 或 MXL");tap("fixture-step.mxl");tap("transcribe")
+        XCTAssertTrue(element("关联并替换").waitForExistence(timeout:4))
+        tap("取消")
+        app.terminate();app.launch()
+        expectHint("C♯4")
+    }
     func testMetronomeAndPacedReview() {
         tap("settings")
         let standalone=element("standaloneClock")
@@ -93,6 +108,9 @@ import XCTest
         XCTAssertTrue(element("tempo").label.contains("48"))
     }
     func testSwitchHandsAndSettings() {
+        expectHint("C4")
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout:7))
+        save("portrait")
         tap("左手");expectHint("C3")
         tap("双手");expectHint("C4")
         tap("settings")

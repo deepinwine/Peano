@@ -169,6 +169,7 @@ enum ScoreImport {
                         let chord=el.one("chord") != nil
                         if !chord { same=cursor;cursor+=duration }
                         high=max(high,same+duration)
+                        guard high<=maxTicks,cursor<=maxTicks else {throw Problem.message("小节时值异常，请检查文件。")}
                         guard el.one("cue")==nil,let pitch=el.one("pitch"),let step=pitch.one("step")?.text,
                               let k=["C":0,"D":2,"E":4,"F":5,"G":7,"A":9,"B":11][step] else { continue }
                         let staff=parts.count==2 ? partID+1 : el.integer("staff",1)
@@ -205,7 +206,13 @@ enum ScoreImport {
         guard noteCount>0 else { throw Problem.message("没有找到有音高的钢琴音符。") }
         score.staves=totalStaves
         score.tempo=bpm ?? 60
-        for i in score.bars.indices { score.bars[i].inspect(staves:totalStaves) }
+        for i in score.bars.indices {
+            score.bars[i].inspect(staves:totalStaves)
+            if let reason=Revision.blocker(score.bars[i]) {
+                score.bars[i].verified=false
+                notice.insert(reason)
+            }
+        }
         score.warnings=notice.sorted()
         return score
     }

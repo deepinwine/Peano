@@ -34,7 +34,7 @@ extension Studio {
             round?.release(key)
             if prefs.mode == .wait {collected=round?.matched ?? []}
         case let .press(key,_):
-            lastInputKey=key;lastInputStamp=time
+            lastInputKey=key
             if panel == .calibration && state == .clock {addTap(time);return}
             if panel != nil {
                 if panel == .inputs {pressed.insert(key)}

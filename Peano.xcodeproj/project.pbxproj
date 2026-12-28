@@ -29,6 +29,7 @@
 		6C22416FE1BFEE291DFE961E /* MetronomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 950E8E5ECBDD9ACFF60DA042 /* MetronomeView.swift */; };
 		73E59085F248AE5EF6538C80 /* PrintedPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6C79D32643DCD7405E702D9 /* PrintedPage.swift */; };
 		77BB33E4DFD7CA2A99BF30C8 /* SheetMusic.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB34D44B5B09EB2C707BE68A /* SheetMusic.swift */; };
+		7AD2B3A81A25EB9F8BDFA997 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 202C69DA638D79A1B25ADC25 /* PrivacyInfo.xcprivacy */; };
 		806C2F79578AC0EF51418197 /* TonePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7DE1031A0B7EE3A63D65471 /* TonePanel.swift */; };
 		841CE41653C9DF6D45D47A1F /* Noteheads.swift in Sources */ = {isa = PBXBuildFile; fileRef = D59222D5526E12719FEB6036 /* Noteheads.swift */; };
 		931C985848815A6DBBD59B0C /* TransportBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45AE92103913E16E1150BB16 /* TransportBar.swift */; };
@@ -71,6 +72,7 @@
 		142DD5B1571441997A9C2116 /* Style.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Style.swift; sourceTree = "<group>"; };
 		15203AF82141C0E2449E641C /* PickedFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PickedFile.swift; sourceTree = "<group>"; };
 		1925F23B98B7482D07AF052C /* PeanoTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PeanoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		202C69DA638D79A1B25ADC25 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2D126BC997F369E860E1F4B7 /* MIDILink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDILink.swift; sourceTree = "<group>"; };
 		3A8EEADAE02EA4D037E51A1F /* PeanoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PeanoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3AD8E0CBCBF908C788982B2A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -115,6 +117,7 @@
 			isa = PBXGroup;
 			children = (
 				9EB36A4396CE809081A19402 /* Assets.xcassets */,
+				202C69DA638D79A1B25ADC25 /* PrivacyInfo.xcprivacy */,
 				723B5E580B3ED9D091D5EB08 /* ScoreFiles */,
 				AC756B77FAB4079F955DCED7 /* App */,
 				F13D321C1732DA68100ACE0E /* Import */,
@@ -360,6 +363,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DD161D5157CFCF80BFE9BD26 /* Assets.xcassets in Resources */,
+				7AD2B3A81A25EB9F8BDFA997 /* PrivacyInfo.xcprivacy in Resources */,
 				4B206454A907BDC05BA70914 /* ScoreFiles in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
