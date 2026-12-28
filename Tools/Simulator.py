@@ -34,6 +34,20 @@ def simulator(family):
     return max(options, key=lambda item: item[0])[1]
 
 
+def show_device(device):
+    # Xcode 27 places Device Hub beside the Developer directory.
+    developer = Path(subprocess.check_output(["xcode-select", "-p"], text=True).strip())
+    hub = developer.parent / "Applications" / "DeviceHub.app"
+    simulator_app = developer / "Applications" / "Simulator.app"
+    if hub.is_dir():
+        run("open", str(hub))
+        print(f"如果 Device Hub 显示设备列表，请选择 {device['name']}。")
+    elif simulator_app.is_dir():
+        run("open", str(simulator_app), "--args", "-CurrentDeviceUDID", device["udid"])
+    else:
+        print(f"请从 Xcode 的 Open Developer Tool 菜单打开模拟器并选择 {device['name']}。")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", default="iPad", choices=("iPad", "iPhone"))
@@ -45,8 +59,6 @@ def main():
     derived = ROOT / "output" / "Simulator" / opts.device
     print(f"正在准备 {device['name']}，首次构建可能需要几分钟。", flush=True)
     run("xcrun", "simctl", "bootstatus", uid, "-b")
-    if not opts.hidden:
-        run("open", "-a", "Simulator", "--args", "-CurrentDeviceUDID", uid)
     build = [
         "xcodebuild", "-project", "Peano.xcodeproj", "-scheme", "Peano",
         "-configuration", "Debug", "-sdk", "iphonesimulator",
@@ -54,6 +66,8 @@ def main():
         "-derivedDataPath", str(derived),
     ]
     if opts.test:
+        if not opts.hidden:
+            show_device(device)
         run(*build, "-parallel-testing-enabled", "NO", "-test-timeouts-enabled", "YES",
             "-default-test-execution-time-allowance", "180", "test")
         return
@@ -62,6 +76,8 @@ def main():
     run("xcrun", "simctl", "install", uid, str(bundle))
     run("xcrun", "simctl", "launch", "--terminate-running-process", uid,
         "studio.peano.practice", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN")
+    if not opts.hidden:
+        show_device(device)
     print("Peano 已启动。点一下亮起的键即可练习。蓝牙 MIDI 配对请使用真机。")
 
 
