@@ -86,6 +86,18 @@ extension Desk {
                     }
                 }.background(Color.white,in:RoundedRectangle(cornerRadius:12,style:.continuous))
                 Spacer(minLength:0)
+                if low && s.hasScore && !s.showSource {
+                    if !s.hint.isEmpty {
+                        Text(s.hint).font(.system(size:13,weight:.semibold)).lineLimit(2)
+                            .minimumScaleFactor(0.8).foregroundStyle(s.signal.color)
+                            .accessibilityIdentifier("feedback")
+                    } else {
+                        Text("第 \(s.barIndex+1) / \(s.work.score.bars.count) 小节")
+                            .font(.caption.monospacedDigit()).foregroundStyle(Color.quiet)
+                            .accessibilityIdentifier("position")
+                    }
+                    Spacer(minLength:0)
+                }
                 if s.hasScore && !s.showSource {
                     Glyph(icon:"arrow.counterclockwise",title:"回到开头",side:mini ? 36:42){s.prepare();s.saveCard()}
                         .accessibilityIdentifier("reset")

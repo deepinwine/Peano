@@ -12,21 +12,27 @@ struct Desk:View {
         GeometryReader { geo in
             let w=geo.size.width,h=geo.size.height
             let compact=w<720,low=h<480,tight=w<900
-            let pad:CGFloat=low ? 8:compact ? 12:22
-            VStack(spacing:low ? 5:compact ? 10:14) {
+            let pad:CGFloat=low ? 6:compact ? 12:18
+            // The piano sits below the camera cutout. Use the extra room on both ends,
+            // leaving space for rounded corners and system gestures.
+            let extensionWidth=low ? max(0,min(geo.safeAreaInsets.leading,geo.safeAreaInsets.trailing)-22):0
+            let keyWidth=(w+2*(extensionWidth-pad))/CGFloat(PianoLayout.whiteNotes.count)
+            let keyHeight=min(keyWidth*6.3,h*(low ? 0.255:0.20))
+            VStack(spacing:low ? 4:10) {
                 if !low {header(s,compact,tight)}
                 if !s.loaded {
                     emptyState(s)
                 } else {
                     score(s,compact || low,tight,low).frame(maxHeight:.infinity)
                     if s.hasScore && !s.showSource && !low {feedback(s,compact)}
+                    dock(s,compact,low,tight)
                     if s.hasScore && !s.showSource && (s.source == .screen || s.device.showKeyboard) && hasKeyboard {
-                        PianoKeyboard(range:s.keyRange(width:w-pad*2),hints:s.prefs.hints ? s.toPlay:[],
+                        PianoKeyboard(hints:s.prefs.hints ? s.toPlay:[],
                                       down:s.pressed.union(s.collected),error:s.badKey,labels:s.device.showLabels,
                                       enabled:s.source == .screen,action:s.touch)
-                            .frame(height:low ? min(95,h*0.27):compact ? min(152,h*0.19):min(194,max(122,h*0.185)))
+                            .frame(height:keyHeight)
+                            .padding(.horizontal,-extensionWidth)
                     }
-                    dock(s,compact,low,tight)
                 }
             }.padding(.horizontal,pad).padding(.top,low ? 1:compact ? 9:12).padding(.bottom,low ? 2:8)
         }
@@ -117,7 +123,10 @@ struct Desk:View {
     func score(_ s:Studio,_ compact:Bool,_ tight:Bool,_ low:Bool)->some View {
         VStack(spacing:0) {
             HStack(spacing:compact ? 4:12) {
-                if low {Glyph(icon:"books.vertical",title:"曲谱库",side:34){s.show(.library)}}
+                if low {
+                    Glyph(icon:"books.vertical",title:"曲谱库",side:34){s.show(.library)}.accessibilityIdentifier("library")
+                    Glyph(icon:"plus",title:"导入乐谱",side:34){s.show(.importer)}.accessibilityIdentifier("import")
+                }
                 if s.hasScore && !s.showSource {
                     if s.work.score.staves==2 {
                         Switcher(selections:Hand.allCases,current:s.prefs.hand,compact:compact,label:{$0.rawValue}) { h in s.configure{$0.hand=h} }.fixedSize()
@@ -136,10 +145,15 @@ struct Desk:View {
                     Text("原始乐谱").font(.headline)
                 }
                 Spacer(minLength:0)
-                if low {
+                if low && s.hasScore && !s.showSource {
                     Text(s.counting>0 && s.target==nil ? "预备 \(s.counting)":s.prefs.hints ? keyLabel(s.toPlay):"看谱弹奏")
                         .font(.system(size:14,weight:.bold)).lineLimit(1).foregroundStyle(Color.jade).accessibilityIdentifier("nextKeys")
                     MeterLights(index:s.beat,total:s.beats,lit:s.highlightBeat,compact:true)
+                    Spacer(minLength:0)
+                }
+                if low {
+                    Glyph(icon:s.source == .mic ? "mic.fill":"pianokeys",title:"连接电钢琴与输入设置",active:s.source != .screen,side:34){s.show(.inputs)}.accessibilityIdentifier("inputs")
+                    Glyph(icon:"slider.horizontal.3",title:"练习设置",side:34){s.show(.settings)}.accessibilityIdentifier("settings")
                 }
                 if s.hasScore && !s.showSource {
                     if !compact {
@@ -156,8 +170,9 @@ struct Desk:View {
                             if s.work.card.origin.scan {Button("查看原稿",systemImage:"doc"){s.viewSource(true)}}
                             Button("谱面大小",systemImage:"magnifyingglass"){zoom=true}
                             Button("练习记录",systemImage:"clock.arrow.circlepath"){s.show(.history)}
-                            Button("连接和输入",systemImage:"pianokeys"){s.show(.inputs)}
-                            Button("练习设置",systemImage:"slider.horizontal.3"){s.show(.settings)}
+                            if low {
+                                Button(hasKeyboard ? "收起琴键":"显示琴键",systemImage:"pianokeys"){hasKeyboard.toggle()}
+                            }
                         }label:{Image(systemName:"ellipsis.circle").font(.system(size:19)).frame(width:33,height:36)}
                             .accessibilityIdentifier("scoreMenu").popover(isPresented:$zoom){zoomControl(s)}
                     }

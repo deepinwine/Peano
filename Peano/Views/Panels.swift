@@ -90,28 +90,51 @@ struct RangeView:View {
     @State private var last=0
     @State private var loop=false
     @State private var anchor:Int?
+    @ViewBuilder private var controls:some View {
+        Stepper("从第 \(first+1) 小节开始",value:$first,in:0...max(last,0))
+        Stepper("到第 \(last+1) 小节结束",value:$last,in:min(first,max(0,s.work.score.bars.count-1))...max(0,s.work.score.bars.count-1))
+        Toggle("循环这段",isOn:$loop)
+        Button("选择全曲"){first=0;last=max(0,s.work.score.bars.count-1);anchor=nil}
+    }
+    private var barGrid:some View {
+        LazyVGrid(columns:[GridItem(.adaptive(minimum:44))],spacing:9) {
+            ForEach(s.work.score.bars.indices,id:\.self){i in
+                let selected=i>=first && i<=last
+                Button {
+                    if let a=anchor {first=min(a,i);last=max(a,i);anchor=nil}
+                    else {first=i;last=i;anchor=i}
+                }label:{
+                    Text("\(i+1)").font(.body.weight(.medium)).frame(maxWidth:.infinity,minHeight:43)
+                        .foregroundStyle(selected ? Color.white:s.work.score.bars[i].playable ? Color.ink:.ochre)
+                        .background(selected ? Color.jade:.desk,in:RoundedRectangle(cornerRadius:9))
+                }.buttonStyle(.plain).accessibilityIdentifier("bar\(i+1)")
+            }
+        }.padding(.vertical,7)
+    }
     var body:some View {
-        List {
-            Section {
-                Stepper("从第 \(first+1) 小节开始",value:$first,in:0...max(last,0))
-                Stepper("到第 \(last+1) 小节结束",value:$last,in:min(first,max(0,s.work.score.bars.count-1))...max(0,s.work.score.bars.count-1))
-                Toggle("循环这段",isOn:$loop)
-                Button("选择全曲"){first=0;last=max(0,s.work.score.bars.count-1);anchor=nil}
-            } footer:{Text("先点起点，再点终点。也能直接在谱面上横向拖选小节。")}
-            Section(anchor==nil ? "点选起点":"点选终点") {
-                LazyVGrid(columns:[GridItem(.adaptive(minimum:44))],spacing:9) {
-                    ForEach(s.work.score.bars.indices,id:\.self){i in
-                        let selected=i>=first && i<=last
-                        Button {
-                            if let a=anchor {first=min(a,i);last=max(a,i);anchor=nil}
-                            else {first=i;last=i;anchor=i}
-                        }label:{
-                            Text("\(i+1)").font(.body.weight(.medium)).frame(maxWidth:.infinity,minHeight:43)
-                                .foregroundStyle(selected ? Color.white:s.work.score.bars[i].playable ? Color.ink:.ochre)
-                                .background(selected ? Color.jade:.desk,in:RoundedRectangle(cornerRadius:9))
-                        }.buttonStyle(.plain).accessibilityIdentifier("bar\(i+1)")
+        let prompt=anchor==nil ? "点选起点":"点选终点"
+        let help="先点起点，再点终点。也能直接在谱面上横向拖选小节。"
+        GeometryReader { geo in
+            if geo.size.height<450 && geo.size.width>=545 {
+                HStack(alignment:.top,spacing:16) {
+                    ScrollView {
+                        VStack(alignment:.leading,spacing:13) {
+                            controls
+                        }.padding(15).surface(radius:15)
+                    }.frame(width:min(330,geo.size.width*0.45))
+                    ScrollView {
+                        VStack(alignment:.leading,spacing:10) {
+                            Text(prompt).font(.headline)
+                            barGrid
+                            Text(help).font(.footnote).foregroundStyle(Color.quiet)
+                        }.padding(15).surface(radius:15)
                     }
-                }.padding(.vertical,7)
+                }.padding(10).background(Color.desk)
+            } else {
+                List {
+                    Section {controls} footer:{Text(help)}
+                    Section(prompt) {barGrid}
+                }
             }
         }.onAppear {first=s.prefs.first;last=s.prefs.last;loop=s.prefs.loop}
         .panelTitle("练习范围"){s.panel=nil}

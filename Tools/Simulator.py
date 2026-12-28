@@ -48,6 +48,28 @@ def show_device(device):
         print(f"请从 Xcode 的 Open Developer Tool 菜单打开模拟器并选择 {device['name']}。")
 
 
+def prepare_landscape(uid):
+    """Keep a simulator already lying on either side, or turn it before launch."""
+    command = ["xcrun", "devicectl", "device", "orientation"]
+    try:
+        current = subprocess.run(
+            [*command, "get", "--device", uid, "--json-output", "-"],
+            capture_output=True, check=True, timeout=8,
+        )
+        result = json.loads(current.stdout)["result"]
+        if result.get("deviceOrientationNonFlat", result.get("deviceOrientation")) in (
+            "landscapeLeft", "landscapeRight"
+        ):
+            return
+        subprocess.run(
+            [*command, "set", "--device", uid, "landscapeLeft"],
+            capture_output=True, check=True, timeout=8,
+        )
+    except (subprocess.SubprocessError, KeyError, ValueError):
+        # Older Xcode versions have Simulator but no devicectl orientation command.
+        print("如果模拟器仍竖放，请用模拟器的旋转按钮将设备转到横屏。")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", default="iPad", choices=("iPad", "iPhone"))
@@ -74,11 +96,12 @@ def main():
     run(*build, "-quiet", "build")
     bundle = derived / "Build" / "Products" / "Debug-iphonesimulator" / "Peano.app"
     run("xcrun", "simctl", "install", uid, str(bundle))
+    prepare_landscape(uid)
     run("xcrun", "simctl", "launch", "--terminate-running-process", uid,
         "studio.peano.practice", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN")
     if not opts.hidden:
         show_device(device)
-    print("Peano 已启动。点一下亮起的键即可练习。蓝牙 MIDI 配对请使用真机。")
+    print("Peano 已启动。横屏下方是完整的 88 键，点亮起的键即可练习。蓝牙 MIDI 配对请使用真机。")
 
 
 if __name__ == "__main__":

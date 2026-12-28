@@ -39,6 +39,39 @@ struct ResultView:View {
     @Environment(Studio.self) var s
     let record:PracticeRecord
     var paced:Bool {record.preferences.mode == .paced}
+    @Environment(\.verticalSizeClass) private var heightClass
+    private var low:Bool {heightClass == .compact}
+
+    private func totals(_ summary:Summary)->some View {
+        VStack(alignment:.leading,spacing:low ? 10:17) {
+            Text(s.work.score.name).font(.title3.bold()).lineLimit(1)
+            HStack(spacing:0) {
+                statistic("音高正确",percentText(summary.pitch))
+                if paced {statistic("合拍率",percentText(summary.rhythm))}
+                statistic("弹对","\(summary.matched)")
+            }
+            HStack(spacing:low ? 10:15) {
+                detail("错音",summary.wrong)
+                detail("漏弹",summary.missed)
+                detail("多弹",summary.extra)
+                if paced {detail("偏早",summary.early);detail("偏晚",summary.late)}
+                detail("未评",summary.unrated)
+            }
+            Text("\(record.preferences.hand.rawValue)  ·  \(record.preferences.bpm) BPM  ·  \(record.source.rawValue)  ·  \(Int(record.seconds)) 秒")
+                .font(.caption).foregroundStyle(Color.quiet)
+        }.padding(.vertical,7)
+    }
+    @ViewBuilder private func actions(_ firstProblem:Int?)->some View {
+        if let bar=firstProblem {
+            Button {s.retry(bar,record:record)} label:{
+                Label("降速循环第 \(bar+1) 小节"+(bar>0 ? "（含前一小节）":""),systemImage:"repeat")
+            }.accessibilityIdentifier("retryProblem")
+        }
+        Button("再练一轮"){
+            s.work.card.prefs=record.preferences;s.prepare();s.saveCard();s.panel=nil
+        }.accessibilityIdentifier("retryAll")
+        Button("回到校谱"){s.show(.review)}
+    }
     var body:some View {
         let summary=record.summary
         let grouped=Dictionary(grouping:record.rows,by:\.bar)
@@ -46,36 +79,22 @@ struct ResultView:View {
         let firstProblem=order.first{grouped[$0]?.contains(where:{$0.hasProblem})==true}
         List {
             Section {
-                VStack(alignment:.leading,spacing:17) {
-                    Text(s.work.score.name).font(.title3.bold())
-                    HStack(spacing:0) {
-                        statistic("音高正确",percentText(summary.pitch))
-                        if paced {statistic("合拍率",percentText(summary.rhythm))}
-                        statistic("弹对","\(summary.matched)")
+                if low {
+                    HStack(spacing:18) {
+                        totals(summary)
+                        Divider()
+                        VStack(alignment:.leading,spacing:8) {
+                            actions(firstProblem)
+                        }.buttonStyle(DeskButton(selected:true,small:true))
                     }
-                    HStack(spacing:15) {
-                        detail("错音",summary.wrong)
-                        detail("漏弹",summary.missed)
-                        detail("多弹",summary.extra)
-                        if paced {detail("偏早",summary.early);detail("偏晚",summary.late)}
-                        detail("未评",summary.unrated)
-                    }
-                    Text("\(record.preferences.hand.rawValue)  ·  \(record.preferences.bpm) BPM  ·  \(record.source.rawValue)  ·  \(Int(record.seconds)) 秒")
-                        .font(.caption).foregroundStyle(Color.quiet)
-                }.padding(.vertical,7)
+                } else {
+                    totals(summary)
+                }
             } footer:{
                 Text(paced ? "合拍率只统计音高匹配的按键。偏早、偏晚不算错键。":"等音练习只评音高。纠正前的额外按键也会记录。")
             }
-            Section {
-                if let bar=firstProblem {
-                    Button {s.retry(bar,record:record)} label:{
-                        Label("降速循环第 \(bar+1) 小节"+(bar>0 ? "（含前一小节）":""),systemImage:"repeat")
-                    }.accessibilityIdentifier("retryProblem")
-                }
-                Button("再练一轮"){
-                    s.work.card.prefs=record.preferences;s.prepare();s.saveCard();s.panel=nil
-                }.accessibilityIdentifier("retryAll")
-                Button("回到校谱"){s.show(.review)}
+            if !low {
+                Section {actions(firstProblem)}
             }
             Section("逐拍详情") {
                 ForEach(order,id:\.self) {bar in

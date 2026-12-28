@@ -35,7 +35,7 @@ struct SettingsView:View {
             Section {
                 Button {s.panel = .inputs} label:{LabeledContent("输入方式",value:s.label)}
                 Stepper("\(s.source.rawValue)补偿  \(s.device.delay(s.source)) ms",value:Binding(get:{s.device.delay(s.source)},set:{s.device.setDelay($0,for:s.source)}),in:-300...450,step:5)
-                Button("跟拍校准"){s.panel = .calibration}
+                Button("跟拍校准"){s.panel = .calibration}.accessibilityIdentifier("calibration")
             } header:{Text("输入与延迟")} footer:{Text("正值抵消晚到的输入。更换耳机、乐器或输入方式后，可重新测量。")}
             Section("谱面与键盘") {
                 Toggle("显示琴键音名",isOn:$m.device.showLabels)
@@ -55,31 +55,44 @@ struct SettingsView:View {
 struct CalibrationView:View {
     @Environment(Studio.self) var s
     var body:some View {
-        VStack(spacing:24) {
-            Spacer()
-            Text(s.source == .screen ? "跟着每一拍轻点下方按钮":"跟着每一拍在琴上弹一个单音").font(.headline)
-            Text("60 BPM · \(s.lagSamples.count) / 8").font(.title3.monospacedDigit())
-            MeterLights(index:s.beat,total:s.beats,lit:s.highlightBeat)
-            if s.state == .clock && s.source == .screen {
-                Button {s.addTap(HostClock.now)} label:{
-                    Text("点拍").font(.title2.bold()).frame(width:146,height:146)
-                        .foregroundStyle(Color.white).background(s.highlightBeat ? Color.jade:Color.ink,in:Circle())
-                }.buttonStyle(.plain)
-            } else if s.state == .clock {Text("听到拍点时落键").font(.title3)}
-            if let value=s.measuredDelay {
-                Text("建议补偿  \(value) ms").font(.title3.bold())
-                if s.state != .clock {Button("应用补偿"){s.saveLatency()}.buttonStyle(DeskButton(filled:true))}
+        GeometryReader { geo in
+            let low = geo.size.height < 480
+            let columns = low ? AnyLayout(HStackLayout(spacing:20)) : AnyLayout(VStackLayout(spacing:24))
+            ScrollView {
+                VStack(spacing:low ? 16:30) {
+                    columns {
+                        VStack(spacing:low ? 12:22) {
+                            Text(s.source == .screen ? "跟着每一拍轻点「点拍」":"跟着每一拍在琴上弹一个单音")
+                                .font(.headline)
+                            Text("60 BPM · \(s.lagSamples.count) / 8").font(.title3.monospacedDigit())
+                            MeterLights(index:s.beat,total:s.beats,lit:s.highlightBeat)
+                            if let value=s.measuredDelay {
+                                Text("建议补偿  \(value) ms").font(.title3.bold())
+                            }
+                        }
+                        VStack(spacing:low ? 12:20) {
+                            if s.state == .clock && s.source == .screen {
+                                Button {s.addTap(HostClock.now)} label:{
+                                    Text("点拍").font(.title2.bold()).frame(width:low ? 105:146,height:low ? 105:146)
+                                        .foregroundStyle(Color.white).background(s.highlightBeat ? Color.jade:Color.ink,in:Circle())
+                                }.buttonStyle(.plain).accessibilityIdentifier("calibrationTap")
+                            } else if s.state == .clock {Text("听到拍点时落键").font(.title3)}
+                            if s.measuredDelay != nil && s.state != .clock {
+                                Button("应用补偿"){s.saveLatency()}.buttonStyle(DeskButton(filled:true))
+                            }
+                            Button(s.state == .clock ? "停止":s.lagSamples.isEmpty ? "开始校准":"重新测量"){
+                                if s.state == .clock {s.halt()}else {s.startClock(calibrate:true)}
+                            }.buttonStyle(DeskButton()).accessibilityIdentifier("calibrationRun")
+                        }.frame(minWidth:low ? 155:0)
+                    }
+                    Text("取多次偏差的中位数，包含你的反应时间。每种输入单独保存，听不到节拍时可跟着闪拍。")
+                        .font(.footnote).foregroundStyle(Color.quiet).multilineTextAlignment(.center)
+                }.padding(low ? 10:25).frame(maxWidth:.infinity,minHeight:geo.size.height)
             }
-            Button(s.state == .clock ? "停止":s.lagSamples.isEmpty ? "开始校准":"重新测量"){
-                if s.state == .clock {s.halt()}else {s.startClock(calibrate:true)}
-            }.buttonStyle(DeskButton())
-            Spacer()
-            Text("取多次偏差的中位数，包含你的反应时间。每种输入单独保存，听不到节拍时可跟着闪拍。")
-                .font(.footnote).foregroundStyle(Color.quiet).multilineTextAlignment(.center)
-        }.padding(25)
-            .panelTitle("延迟校准"){s.halt();s.panel=nil}
-            .onAppear{s.lagSamples=[]}
-            .onDisappear{if s.state == .clock {s.halt()}}
+        }
+        .panelTitle("延迟校准"){s.halt();s.panel=nil}
+        .onAppear{s.lagSamples=[]}
+        .onDisappear{if s.state == .clock {s.halt()}}
     }
 }
 struct HelpView:View {

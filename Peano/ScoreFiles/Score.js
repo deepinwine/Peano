@@ -81,8 +81,9 @@ function mapGraphic() {
       b.band.style.top=b.top+'px';b.label.style.top=Math.max(0,b.top-18)+'px';
     }
   }
-  const bottom=bars.filter(Boolean).at(-1).bottom;
-  page.style.height=Math.ceil(Math.max(innerHeight,bottom+25))+'px';
+  const last=bars.filter(Boolean).at(-1);
+  const margin=innerHeight<250 ? Math.max(25,innerHeight-(last.bottom-last.top)-25) : 25;
+  page.style.height=Math.ceil(Math.max(innerHeight,last.bottom+margin))+'px';
   notify({event:'ready',bars:bars.length,notes:bars.reduce((s,b)=>s+Object.keys(b?.targets||{}).length,0)});
 }
 function tint(target,hex,hand) {
@@ -144,7 +145,11 @@ async function render() {
   try {
     const w=page.clientWidth,h=innerHeight;
     const wide=w>760 && w/h>2.12 && h>=250;
-    const base=wide ? Math.min(1.08,Math.max(.72,h/401)) : w<490 ? .9 : w<780 ? .96 : 1.04;
+    // A short landscape viewport needs room for one complete grand staff including
+    // the measure labels. The warning banner and the note editor also reduce its height.
+    const short=h<250 && w>h*1.6;
+    const base=short ? Math.min(1,Math.max(.48,(h-11)/189)) :
+      wide ? Math.min(1.40,w/980,Math.max(.72,h/401)) : w<490 ? .9 : w<780 ? .96 : 1.04;
     const zoom=base*view.size;
     const n=Math.max(1,Math.min(4,Math.floor((w/zoom+54)/210)));
     const xml=doc.xml.replace(/<print new-page="yes"\/>/g,'').replace(/<measure number="(\d+)"[^>]*>/g,(tag,i)=>+i>1 && (+i-1)%n===0 ? tag+'<print new-system="yes"/>':tag);
@@ -157,7 +162,7 @@ async function render() {
     paper.style.marginTop='0';page.style.height='auto';
     shades.replaceChildren();front.replaceChildren();paper.replaceChildren();bars=[];
     osmd=new opensheetmusicdisplay.OpenSheetMusicDisplay(paper,options);
-    Object.assign(osmd.EngravingRules,{PageTopMargin:3.3,PageBottomMargin:2.0,PageLeftMargin:1.9,PageRightMargin:1.5,MinimumDistanceBetweenSystems:5.2});
+    Object.assign(osmd.EngravingRules,{PageTopMargin:3.3,PageBottomMargin:2.0,PageLeftMargin:1.9,PageRightMargin:1.5,MinimumDistanceBetweenSystems:short ? 9.2 : 5.2});
     await osmd.load(xml);
     if(doc!==here){queued=true;return;}
     osmd.Zoom=zoom;osmd.render();

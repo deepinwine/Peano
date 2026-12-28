@@ -38,10 +38,15 @@ struct ReviewEditor:View {
     var body:some View {
         NavigationStack {
             GeometryReader {geo in
-                let wide=geo.size.width>=810
                 let low=geo.size.height<490
+                let wide=geo.size.width>=810 && !low
                 VStack(spacing:low ? 6:12) {
-                    if !low {top(wide)}
+                    if low {
+                        HStack(spacing:12) {
+                            bars
+                            top(false,compact:true).fixedSize()
+                        }
+                    } else {top(wide)}
                     HStack(spacing:12) {
                         if s.work.card.origin.scan && (wide && sideBySide || original) {
                             OriginalView(url:s.fileURL,pdf:s.work.card.origin == .pdf,page:$page)
@@ -52,13 +57,19 @@ struct ReviewEditor:View {
                             corrected
                         }
                     }.frame(maxHeight:.infinity)
-                    bars
-                    if !low {
+                    if low {
+                        HStack(spacing:14) {
+                            noteStrip
+                            actions(false).fixedSize()
+                        }
+                        if edit.blocking != nil || !edit.current.issues.isEmpty {warnings}
+                    } else {
+                        bars
                         noteStrip
                         warnings
+                        actions(wide)
                     }
-                    actions(wide)
-                }.padding(wide ? 17:10).frame(maxWidth:.infinity,maxHeight:.infinity)
+                }.padding(low ? 5:wide ? 17:10).frame(maxWidth:.infinity,maxHeight:.infinity)
                     .background(Color.desk)
             }
             .navigationTitle("校对乐谱").navigationBarTitleDisplayMode(.inline)
@@ -108,15 +119,15 @@ struct ReviewEditor:View {
         Text(text).font(.caption.bold()).foregroundStyle(Color.quiet)
             .padding(.horizontal,8).padding(.vertical,5).background(.thinMaterial,in:Capsule()).padding(6).allowsHitTesting(false)
     }
-    func top(_ wide:Bool)->some View {
+    func top(_ wide:Bool,compact:Bool=false)->some View {
         HStack(spacing:10) {
             VStack(alignment:.leading,spacing:4) {
-                Text(title).font(wide ? .title3.bold():.headline).lineLimit(1)
+                if !compact {Text(title).font(wide ? .title3.bold():.headline).lineLimit(1)}
                 Text("已确认 \(edit.verified) / \(edit.score.bars.count) 小节").font(.caption).foregroundStyle(Color.quiet)
                     .accessibilityValue(renderedGroups.map{"\($0) 组音符"} ?? "正在排版")
                     .accessibilityIdentifier("reviewStatus")
             }
-            Spacer()
+            if !compact {Spacer()}
             if s.work.card.origin.scan {
                 if wide {
                     Button(sideBySide ? "仅识别谱":"左右对照"){sideBySide.toggle();original=false}.buttonStyle(DeskButton(small:true))

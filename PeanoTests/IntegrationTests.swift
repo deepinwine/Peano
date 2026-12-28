@@ -21,6 +21,37 @@ import CoreMIDI
         }
         return s
     }
+    func testFullKeyboardGeometryAndHitTesting() throws {
+        for width: CGFloat in [320, 556, 731, 1032, 1144, 1340] {
+            let size = CGSize(width:width,height:width/52*6.3)
+            let piano = PianoLayout(size:size)
+            XCTAssertEqual(piano.white.count,52)
+            XCTAssertEqual(piano.black.count,36)
+            XCTAssertEqual((piano.black + piano.white).map(\.note).sorted(),Array(21...108))
+            XCTAssertEqual(piano.white.first?.note,21)
+            XCTAssertEqual(piano.white.last?.note,108)
+            for key in piano.white + piano.black {
+                let zone = key.tapFrame
+                for x in [zone.minX+0.01,zone.midX,zone.maxX-0.01] {
+                    XCTAssertEqual(piano.note(at:CGPoint(x:x,y:zone.midY)),key.note,
+                                   "width \(width), note \(key.note)")
+                }
+                if key.isBlack {
+                    let seam = (key.frame.midX/piano.width).rounded()*piano.width
+                    let below = key.frame.maxY+0.01
+                    XCTAssertEqual(piano.note(at:CGPoint(x:seam,y:below-0.02)),key.note)
+                    XCTAssertEqual(piano.note(at:CGPoint(x:seam-0.01,y:below)),key.note-1)
+                    XCTAssertEqual(piano.note(at:CGPoint(x:seam+0.01,y:below)),key.note+1)
+                }
+            }
+            XCTAssertEqual(piano.note(at:.zero),21)
+            XCTAssertEqual(piano.note(at:CGPoint(x:width-0.1,y:0)),108)
+            XCTAssertNil(piano.note(at:CGPoint(x:width+1,y:0)))
+            XCTAssertNil(piano.note(at:CGPoint(x:-0.1,y:2)))
+            XCTAssertNil(piano.note(at:CGPoint(x:0,y:size.height+1)))
+        }
+        XCTAssertNil(PianoLayout(size:.zero).note(at:.zero))
+    }
     func testPacedSessionAndPersistence() async throws {
         let s=try studio()
         try await s.sound.start()
@@ -167,6 +198,25 @@ import CoreMIDI
                 try check(MIDIReceivedEventList(endpoint,p))
             }
         }
+        // Use the input monitor so this sweep cannot start or score a practice run.
+        s.show(.inputs)
+        for first in stride(from:21,through:108,by:8) {
+            let notes = Set(first...min(108,first+7))
+            try send(notes.sorted().map{0x20900048 | (UInt32($0) << 8)})
+            for _ in 0..<40 where s.pressed != notes {
+                try await Task.sleep(for:.milliseconds(10))
+            }
+            XCTAssertEqual(s.pressed,notes)
+            XCTAssertEqual(s.midi.state.keys,notes)
+            try send(notes.sorted().map{0x20800040 | (UInt32($0) << 8)})
+            for _ in 0..<40 where !s.pressed.isEmpty {
+                try await Task.sleep(for:.milliseconds(10))
+            }
+            XCTAssertTrue(s.pressed.isEmpty)
+        }
+        XCTAssertEqual(s.midi.events,88)
+        XCTAssertEqual(s.midi.rawKey,108)
+        s.panel=nil
         try send([0x20903044,0x20B0407F,0x20803040,0x20903C64])
         try await Task.sleep(for:.milliseconds(180))
         XCTAssertEqual(s.state,.practice)
